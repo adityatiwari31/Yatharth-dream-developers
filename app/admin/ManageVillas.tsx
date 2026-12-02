@@ -6,16 +6,17 @@ import { STATUS_LABEL, VILLA_STATUSES, type VillaJSON, type VillaStatus } from "
 import { slugify } from "@/lib/units";
 
 type Room = { label: string; size: string };
+type NearbyLocation = { name: string; distance: string };
 type Form = {
   name: string; slug: string; status: VillaStatus; featured: boolean; order: number;
   tagline: string; description: string; facing: string; plotLength: string; plotWidth: string; plotGaj: string; showLandRegistration: boolean;
-  floors: string; bedrooms: string; actualPrice: string; discountedPrice: string; offers: string; highlights: string; rooms: Room[]; location: string; mapUrl: string;
+  floors: string; bedrooms: string; actualPrice: string; discountedPrice: string; offers: string; highlights: string; rooms: Room[]; nearbyLocations: NearbyLocation[]; location: string; mapUrl: string;
   videoUrl: string; pdfUrl: string; images: AdminImage[];
 };
 
 const EMPTY: Form = {
   name: "", slug: "", status: "design", featured: false, order: 0, tagline: "", description: "", facing: "",
-  plotLength: "", plotWidth: "", plotGaj: "", showLandRegistration: false, floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", rooms: [], location: "", mapUrl: "",
+  plotLength: "", plotWidth: "", plotGaj: "", showLandRegistration: false, floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", rooms: [], nearbyLocations: [], location: "", mapUrl: "",
   videoUrl: "", pdfUrl: "", images: [],
 };
 
@@ -25,7 +26,7 @@ function toForm(v: VillaJSON): Form {
     facing: v.facing, plotLength: v.plotLength ? String(v.plotLength) : "", plotWidth: v.plotWidth ? String(v.plotWidth) : "",
     plotGaj: v.plotGaj ? String(v.plotGaj) : "", floors: v.floors, bedrooms: v.bedrooms ? String(v.bedrooms) : "",
     actualPrice: v.actualPrice ? String(v.actualPrice) : "", discountedPrice: v.discountedPrice ? String(v.discountedPrice) : "", offers: (v.offers ?? []).join("\n"), showLandRegistration: Boolean(v.showLandRegistration),
-    highlights: v.highlights.join("\n"), rooms: v.rooms.map((r) => ({ label: r.label, size: r.size })), location: v.location, mapUrl: v.mapUrl,
+    highlights: v.highlights.join("\n"), rooms: v.rooms.map((r) => ({ label: r.label, size: r.size })), nearbyLocations: (v.nearbyLocations ?? []).map((item) => ({ name: item.name, distance: String(item.distance) })), location: v.location, mapUrl: v.mapUrl,
     videoUrl: v.videoUrl, pdfUrl: v.pdfUrl, images: v.images.map((i) => ({ url: i.url, publicId: i.publicId, alt: i.alt })),
   };
 }
@@ -86,6 +87,7 @@ export default function ManageVillas({ adminKey }: { adminKey: string }) {
       offers: f.offers.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
       highlights: f.highlights.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
       rooms: f.rooms.filter((r) => r.label.trim() && r.size.trim()),
+      nearbyLocations: f.nearbyLocations.filter((item) => item.name.trim() && item.distance.trim()).map((item) => ({ name: item.name.trim(), distance: Number(item.distance) || 0 })),
     };
     try {
       const res = await fetch(editing.id ? `/api/villas/${editing.id}` : "/api/villas", {
@@ -244,6 +246,20 @@ export default function ManageVillas({ adminKey }: { adminKey: string }) {
               <button type="button" className="justify-self-start text-sm font-medium text-brass" onClick={() => set("rooms", [...editing.form.rooms, { label: "", size: "" }])}>
                 + Add a room
               </button>
+            </div>
+          </Field>
+
+          <Field label="Nearby locations diagram" hint="Add important places around this villa and their approximate distance in kilometres. These appear automatically on the villa page.">
+            <div className="grid gap-2">
+              {editing.form.nearbyLocations.map((item, i) => (
+                <div key={i} className="grid grid-cols-[1fr_110px_auto] gap-2">
+                  <input className="input !py-2 text-sm" placeholder="Nearby place, e.g. Vatika Stadium" value={item.name} onChange={(e) => set("nearbyLocations", editing.form.nearbyLocations.map((x, k) => k === i ? { ...x, name: e.target.value } : x))} />
+                  <input className="input !py-2 text-sm" type="number" min="0" step="0.1" placeholder="Distance km" value={item.distance} onChange={(e) => set("nearbyLocations", editing.form.nearbyLocations.map((x, k) => k === i ? { ...x, distance: e.target.value } : x))} />
+                  <button type="button" className="text-sm font-medium text-danger" onClick={() => set("nearbyLocations", editing.form.nearbyLocations.filter((_, k) => k !== i))}>Remove</button>
+                </div>
+              ))}
+              <button type="button" className="justify-self-start text-sm font-medium text-brass" onClick={() => set("nearbyLocations", [...editing.form.nearbyLocations, { name: "", distance: "" }])}>+ Add nearby location</button>
+              <p className="text-xs text-muted">Use approximate distances from this particular villa, not from the general Vatika area.</p>
             </div>
           </Field>
 
