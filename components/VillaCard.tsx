@@ -54,6 +54,7 @@ export default function VillaCard({ villa, priority = false }: { villa: VillaJSO
           </div>
         )}
         {villa.offers?.length > 0 && <p className="mt-2 text-sm font-medium text-brass">Offers available</p>}
+        {villa.showLandRegistration && <p className="mt-2 text-xs font-medium text-brass">Land registration available on our terms</p>}
         <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-[0.88rem] text-muted">
           {villa.floors && <span>{villa.floors}</span>}
           {villa.bedrooms > 0 && <span>{villa.bedrooms} bedroom{villa.bedrooms === 1 ? "" : "s"}</span>}
