@@ -13,6 +13,7 @@ export const STATUS_LABEL: Record<VillaStatus, string> = {
 
 export type VillaImage = { url: string; publicId: string; alt: string };
 export type VillaRoom = { label: string; size: string };
+export type VillaNearbyLocation = { name: string; distance: number };
 
 /** A villa as sent from server components to the browser. */
 export type VillaJSON = {
@@ -32,6 +33,7 @@ export type VillaJSON = {
   discountedPrice: number;
   offers: string[];
   showLandRegistration: boolean;
+  nearbyLocations: VillaNearbyLocation[];
   highlights: string[];
   rooms: VillaRoom[];
   location: string;

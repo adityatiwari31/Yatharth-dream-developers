@@ -127,6 +127,35 @@ export default async function VillaPage({ params }: Props) {
         </section>
       )}
 
+      {villa.nearbyLocations?.length > 0 && (
+        <section className="mt-12 rounded-3xl border border-line bg-cream p-6 sm:p-8" aria-labelledby="nearby-villa-heading">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brass">Around this property</p>
+            <h2 id="nearby-villa-heading" className="mt-2 !text-[1.6rem]">Nearby places and connectivity</h2>
+            <p className="mt-2 text-sm text-muted">Explore important locations around {villa.name}. Distances are approximate.</p>
+          </div>
+          <div className="mx-auto mt-7 max-w-3xl">
+            <div className="mx-auto flex w-fit flex-col items-center rounded-2xl border border-brass/40 bg-pine px-6 py-4 text-center text-on-pine shadow-sm">
+              <PinIcon className="h-5 w-5 text-brass-light" />
+              <strong className="mt-1">{villa.name}</strong>
+              <span className="mt-0.5 text-xs text-on-pine/75">Your villa</span>
+            </div>
+            <div className="mx-auto h-7 w-px bg-brass/70" />
+            <div className="mx-auto h-px w-[82%] bg-brass/70" />
+            <div className="grid grid-cols-2 gap-3 pt-0 sm:grid-cols-3 sm:gap-4">
+              {villa.nearbyLocations.map((place, i) => (
+                <div key={i} className="relative rounded-xl border border-brass/25 bg-card p-4 text-center shadow-sm">
+                  <span className="absolute left-1/2 top-0 h-3 w-px -translate-y-full bg-brass/70" />
+                  <PinIcon className="mx-auto h-4 w-4 text-brass" />
+                  <p className="mt-2 text-sm font-semibold leading-snug">{place.name}</p>
+                  <p className="mt-1 text-sm font-medium text-brass">{place.distance} km away</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Description, highlights, rooms */}
       <div className="mt-12 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-12">
         <div>

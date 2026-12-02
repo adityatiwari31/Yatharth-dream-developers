@@ -31,6 +31,9 @@ export function villaFromBody(body: any) {
     discountedPrice: Math.max(0, num(body.discountedPrice)),
     offers: strList(body.offers).slice(0, 20),
     showLandRegistration: bool(body.showLandRegistration),
+    nearbyLocations: Array.isArray(body.nearbyLocations)
+      ? body.nearbyLocations.map((item: any) => ({ name: str(item?.name, 120), distance: Math.max(0, num(item?.distance)) })).filter((item: any) => item.name).slice(0, 16)
+      : [],
     highlights: strList(body.highlights),
     rooms,
     location: str(body.location, 200),
