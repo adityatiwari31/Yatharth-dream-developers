@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { CheckIcon, ExternalIcon } from "@/components/Icons";
-import Gallery from "@/components/Gallery";
 import VastuSection from "@/components/VastuSection";
 import { getFounders } from "@/lib/data";
 import { BRAND_LEGAL_NAME, BRAND_NAME, COMPANY } from "@/lib/config";
@@ -99,12 +98,25 @@ export default async function AboutPage() {
           </a>
           <p className="mt-3 text-[0.85rem] text-muted">On the MCA website, open the company master data and enter our CIN to confirm these details.</p>
         </div>
-        <div>
-          <Gallery
-            images={[{ url: "/seed/certificate-of-incorporation.jpg", alt: `Certificate of Incorporation of ${BRAND_LEGAL_NAME}, issued ${COMPANY.incorporatedOn}` }]}
-            name="Certificate of Incorporation"
-          />
-          <p className="mt-3 text-[0.85rem] text-muted">Certificate of Incorporation, issued {COMPANY.incorporatedOn}. Tap to enlarge. PAN and TAN are hidden on this copy.</p>
+        <div className="flex items-center">
+          <div className="w-full rounded-3xl border border-brass/30 bg-cream p-6 sm:p-8">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-card text-brass">
+              <CheckIcon className="h-6 w-6" />
+            </span>
+            <h3 className="mt-5 !text-[1.45rem]">Company documents, in one place</h3>
+            <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">
+              We believe important company information should be easy to review. For your convenience, we have brought our company documents together in a shared folder. Open it to view the documents made available by Yatharth Dream Devlopers.
+            </p>
+            <a
+              href="https://drive.google.com/drive/folders/1hJVXAdghxoJV2V6COfuzd7HWqMM1FY2b?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary mt-6 inline-flex w-full justify-center sm:w-auto"
+            >
+              View company documents <ExternalIcon />
+            </a>
+            <p className="mt-3 text-xs text-muted">The folder opens in Google Drive in a new tab.</p>
+          </div>
         </div>
       </section>
 
