@@ -69,6 +69,7 @@ export const PAYMENT_PLAN = {
 
 // Location page: approximate distances from Vatika. Angle places the point on the distance map.
 export const DISTANCES = [
+  { place: "Vatika Stadium", km: 2, angle: 180 },
   { place: "Surajpura", km: 3, angle: 135 },
   { place: "Vatika Road", km: 4.5, angle: 210 },
   { place: "Sitapura", km: 10, angle: 245 },
