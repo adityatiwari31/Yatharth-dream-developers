@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Logo from "./Logo";
-import { InstagramIcon, LinkedInIcon, WhatsAppIcon } from "./Icons";
-import { BRAND_LEGAL_NAME, COMPANY, INSTAGRAM_HANDLE, INSTAGRAM_URL, LINKEDIN_URL, WA_GENERAL, WHATSAPP_DISPLAY } from "@/lib/config";
+import { FacebookIcon, InstagramIcon, LinkedInIcon, WhatsAppIcon, YouTubeIcon } from "./Icons";
+import { BRAND_LEGAL_NAME, COMPANY, FACEBOOK_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LINKEDIN_URL, WA_GENERAL, WHATSAPP_DISPLAY, YOUTUBE_URL } from "@/lib/config";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -29,9 +29,9 @@ export default function Footer() {
             <SocialLink href={WA_GENERAL} label="WhatsApp">
               <WhatsAppIcon />
             </SocialLink>
-            <SocialLink href={INSTAGRAM_URL} label="Instagram">
-              <InstagramIcon />
-            </SocialLink>
+            <SocialLink href={FACEBOOK_URL} label="Facebook"><FacebookIcon /></SocialLink>
+            <SocialLink href={INSTAGRAM_URL} label="Instagram"><InstagramIcon /></SocialLink>
+            <SocialLink href={YOUTUBE_URL} label="YouTube"><YouTubeIcon /></SocialLink>
             <SocialLink href={LINKEDIN_URL} label="LinkedIn">
               <LinkedInIcon />
             </SocialLink>
