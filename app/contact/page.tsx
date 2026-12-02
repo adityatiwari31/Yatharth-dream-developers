@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import EnquiryForm from "./EnquiryForm";
-import { InstagramIcon, LinkedInIcon, WhatsAppIcon } from "@/components/Icons";
-import { BRAND_LEGAL_NAME, COMPANY, INSTAGRAM_HANDLE, INSTAGRAM_URL, LINKEDIN_URL, WA_GENERAL, WHATSAPP_DISPLAY } from "@/lib/config";
+import { FacebookIcon, InstagramIcon, YouTubeIcon, WhatsAppIcon } from "@/components/Icons";
+import { BRAND_LEGAL_NAME, COMPANY, FACEBOOK_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL, YOUTUBE_URL, WA_GENERAL, WHATSAPP_DISPLAY } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -27,13 +27,16 @@ export default function ContactPage() {
                 <InstagramIcon className="h-4 w-4" /> {INSTAGRAM_HANDLE}
               </a>
             </Row>
-            <Row label="LinkedIn">
-              <a href={LINKEDIN_URL} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-medium text-brass">
-                <LinkedInIcon className="h-4 w-4" /> Company page
+            <Row label="Facebook">
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-medium text-brass">
+                <FacebookIcon className="h-4 w-4" /> Yatharth Dream Devlopers
               </a>
             </Row>
-            <Row label="Upcoming project">Village Vatika, Tehsil Sanganer, Jaipur</Row>
-            <Row label="Villa under construction">Khedi Gokulpura, near Ring Road, Vatika, Jaipur</Row>
+            <Row label="YouTube">
+              <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 font-medium text-brass">
+                <YouTubeIcon className="h-4 w-4" /> Yatharth Dream Devlopers
+              </a>
+            </Row>
             <Row label="Registered office">{COMPANY.office}</Row>
             <Row label="Company">
               {BRAND_LEGAL_NAME}
