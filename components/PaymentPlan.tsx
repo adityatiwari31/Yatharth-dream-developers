@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PAYMENT_PLAN } from "@/lib/config";
+import BankPartners from "@/components/BankPartners";
 
 /**
  * The 20% down / 80% bank loan note. `compact` is the small box on a villa page;
@@ -47,6 +48,9 @@ export default function PaymentPlan({ compact = false }: { compact?: boolean }) 
             <div className="font-display text-[2.6rem] leading-none text-brass-light">{loanMin}–{loanMax}%</div>
             <div className="mt-2 text-[0.92rem] text-on-pine/85">Home loan from a bank, arranged with our help</div>
           </div>
+        </div>
+        <div className="lg:col-span-2">
+          <BankPartners dark />
         </div>
       </div>
     </section>
