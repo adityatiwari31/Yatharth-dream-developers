@@ -31,6 +31,7 @@ export type VillaJSON = {
   actualPrice: number;
   discountedPrice: number;
   offers: string[];
+  showLandRegistration: boolean;
   highlights: string[];
   rooms: VillaRoom[];
   location: string;

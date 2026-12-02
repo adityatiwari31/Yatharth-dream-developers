@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
-import { HeartIcon, MenuIcon, CloseIcon, WhatsAppIcon } from "./Icons";
-import { WA_GENERAL } from "@/lib/config";
+import { HeartIcon, MenuIcon, CloseIcon, WhatsAppIcon, FacebookIcon, InstagramIcon, YouTubeIcon } from "./Icons";
+import { FACEBOOK_URL, INSTAGRAM_URL, YOUTUBE_URL, WA_GENERAL } from "@/lib/config";
 import { getSaved, SAVED_EVENT } from "@/lib/saved";
 
 // "Home" is a real link, because not everyone knows the logo goes home.
@@ -67,6 +67,11 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5" aria-label="Social media">
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-card text-ink transition hover:border-brass hover:text-brass"><FacebookIcon className="h-4 w-4" /></a>
+            <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-card text-ink transition hover:border-brass hover:text-brass"><InstagramIcon className="h-4 w-4" /></a>
+            <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-card text-ink transition hover:border-brass hover:text-brass"><YouTubeIcon className="h-4 w-4" /></a>
+          </div>
           <Link
             href="/saved"
             className={`relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card no-underline transition hover:border-brass ${

@@ -30,6 +30,7 @@ export function villaFromBody(body: any) {
     actualPrice: Math.max(0, num(body.actualPrice)),
     discountedPrice: Math.max(0, num(body.discountedPrice)),
     offers: strList(body.offers).slice(0, 20),
+    showLandRegistration: bool(body.showLandRegistration),
     highlights: strList(body.highlights),
     rooms,
     location: str(body.location, 200),

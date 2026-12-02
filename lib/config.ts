@@ -10,11 +10,13 @@ export const BRAND_TAGLINE_HI = "अपना प्लॉट, अपना व�
 export const BRAND_SLOGAN = "Your Plot. Your Villa. Your Dream.";
 
 // WhatsApp number: country code + number, no plus sign, no spaces.
-export const WHATSAPP_NUMBER = "916378131410";
-export const WHATSAPP_DISPLAY = "+91 63781 31410";
+export const WHATSAPP_NUMBER = "917070040401";
+export const WHATSAPP_DISPLAY = "+91 70700 40401";
 
 export const INSTAGRAM_HANDLE = "@yd_developers";
-export const INSTAGRAM_URL = "https://www.instagram.com/yd_developers";
+export const INSTAGRAM_URL = "https://www.instagram.com/yd_developers?jplx=dTl5cDBvaWpjeTh2&utm_source=qr";
+export const FACEBOOK_URL = "https://www.facebook.com/share/1A7eWtVmJ4/?mibextid=wwXIfr";
+export const YOUTUBE_URL = "https://www.youtube.com/@yatharthdreamdevelopers";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/yash-gupta-69674324b/";
 
 // Live address, no trailing slash. Set NEXT_PUBLIC_SITE_URL in Vercel → Settings → Environment Variables.

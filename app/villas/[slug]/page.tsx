@@ -71,6 +71,9 @@ export default async function VillaPage({ params }: Props) {
             <CompassIcon className="h-3.5 w-3.5" /> Vastu friendly, adjusted to your family
           </Link>
 
+          {villa.showLandRegistration && (
+            <p className="mt-5 rounded-xl border border-brass/30 bg-brass-pale/40 px-4 py-3 font-medium text-brass">Registree of land end to end on our terms</p>
+          )}
           {(villa.actualPrice > 0 || villa.discountedPrice > 0) && (
             <section className="mt-5 rounded-2xl border border-brass/30 bg-brass-pale/40 p-4" aria-label="Villa price">
               <p className="text-sm text-muted">Villa price</p>
