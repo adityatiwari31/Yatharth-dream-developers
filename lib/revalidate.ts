@@ -5,4 +5,6 @@ import { revalidatePath } from "next/cache";
 export function revalidateSite() {
   for (const p of ["/", "/villas", "/location", "/reviews", "/about", "/sitemap.xml"]) revalidatePath(p);
   revalidatePath("/villas/[slug]", "page");
+  revalidatePath("/projects/[slug]", "page");
+  revalidatePath("/projects/[slug]/[category]", "page");
 }
