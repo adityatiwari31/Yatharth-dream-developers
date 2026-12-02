@@ -12,8 +12,8 @@ type CategoryForm = {
 };
 type UnitForm = { unitNumber: string; categorySlug: string; status: "available" | "reserved" | "sold"; note: string };
 type Form = { name: string; slug: string; tagline: string; description: string; location: string; mapUrl: string; featured: boolean; order: string; images: AdminImage[]; categories: CategoryForm[]; units: UnitForm[] };
-const emptyCategory = (n: number): CategoryForm => ({ slug: `category-${n}`, name: `Category ${n}`, description: "", plotLength: "", plotWidth: "", plotGaj: "", floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", images: [], videoUrl: "", pdfUrl: "" });
-const EMPTY: Form = { name: "", slug: "", tagline: "", description: "", location: "", mapUrl: "", featured: false, order: "0", images: [], categories: [emptyCategory(1)], units: [] };
+const emptyCategory = (n: number): CategoryForm => ({ slug: `category-${String.fromCharCode(96 + n)}`, name: `Category ${String.fromCharCode(64 + n)}`, description: "", plotLength: "", plotWidth: "", plotGaj: "", floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", images: [], videoUrl: "", pdfUrl: "" });
+const EMPTY: Form = { name: "", slug: "", tagline: "", description: "", location: "", mapUrl: "", featured: false, order: "0", images: [], categories: [emptyCategory(1), emptyCategory(2), emptyCategory(3), emptyCategory(4)], units: [] };
 function toForm(p: ProjectJSON): Form {
   return { name: p.name, slug: p.slug, tagline: p.tagline, description: p.description, location: p.location, mapUrl: p.mapUrl, featured: p.featured, order: String(p.order),
     images: p.images.map((i) => ({ ...i })),
@@ -105,7 +105,7 @@ export default function ManageProjects({ adminKey }: { adminKey: string }) {
     </form>}
 
     <ul className="mt-6 grid gap-3">{projects.map((p) => <li key={p._id} className="card flex flex-wrap items-center justify-between gap-4 p-4"><div><strong>{p.name}</strong><p className="mt-1 text-sm text-muted">{p.categories.length} categories · {p.units.length} villa units · {p.units.filter((u) => u.status === "available").length} available</p><div className="mt-2 flex flex-wrap gap-2">{p.categories.map((c) => <span key={c.slug} className="rounded-full bg-cream px-2.5 py-1 text-xs">{c.name}: {p.units.filter((u) => u.categorySlug === c.slug).length}</span>)}</div></div><div className="flex gap-3 text-sm font-semibold"><a href={`/projects/${p.slug}`} target="_blank" rel="noopener noreferrer" className="text-ink">View</a><button type="button" className="text-brass" onClick={() => startEdit(p)}>Edit</button><button type="button" className="text-danger" onClick={() => remove(p)}>Delete</button></div></li>)}</ul>
-    {!projects.length && !editing && <p className="mt-5 text-sm text-muted">No projects yet. Add Krishna Vatika here to create its four categories and unit inventory.</p>}
+    {!projects.length && !editing && <p className="mt-5 text-sm text-muted">No projects yet. Add Krishna Vatika here. Four category forms are ready; add the individual villa numbers and assign each to its category.</p>}
   </section>;
 }
 function fval(v: string) { return v; }
