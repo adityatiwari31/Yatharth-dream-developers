@@ -17,11 +17,12 @@ export default async function ProjectCategoryPage({ params }: Props) {
   const { slug, category } = await params; const project = await getProjectBySlug(slug); if (!project) notFound();
   const item = project.categories.find((c) => c.slug === category); if (!item) notFound();
   const units = project.units.filter((u) => u.categorySlug === item.slug);
+  const categoryImages = item.images.length ? item.images : project.images;
   const wa = waLink(`Hello, I am interested in ${item.name} at ${project.name}. Please share details and availability.`);
   return <main className="wrap section-pad !pt-6 sm:!pt-10">
     <p className="text-sm"><Link href={`/projects/${project.slug}`} className="font-medium text-brass">← {project.name} · all categories</Link></p>
     <div className="mt-5 grid gap-9 lg:grid-cols-[1.1fr_.9fr]">
-      <div><Gallery images={item.images.map((i) => ({ url: i.url, alt: i.alt }))} name={item.name} videoUrl={item.videoUrl}/>{item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-sm font-semibold text-brass">Open floor plan / brochure (PDF) ↗</a>}</div>
+      <div><Gallery images={categoryImages.map((i) => ({ url: i.url, alt: i.alt }))} name={item.name} videoUrl={item.videoUrl}/>{item.pdfUrl && <a href={item.pdfUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex text-sm font-semibold text-brass">Open floor plan / brochure (PDF) ↗</a>}</div>
       <div><p className="kicker">{project.name} · villa category</p><h1 className="mt-2 !text-[2rem] sm:!text-[2.5rem]">{item.name}</h1>
         {item.description && <p className="mt-3 whitespace-pre-line text-muted">{item.description}</p>}
         {(item.actualPrice > 0 || item.discountedPrice > 0) && <div className="mt-5 rounded-2xl border border-brass/30 bg-brass-pale/40 p-5"><p className="text-sm text-muted">Common price for this category</p><div className="mt-1 flex flex-wrap items-baseline gap-3">{item.discountedPrice > 0 && <strong className="text-2xl text-brass">₹{item.discountedPrice.toLocaleString("en-IN")}</strong>}{item.actualPrice > item.discountedPrice && <span className="text-muted line-through">₹{item.actualPrice.toLocaleString("en-IN")}</span>}</div><p className="mt-1 text-xs text-muted">The same listed price applies to every unit in this category, subject to confirmation.</p></div>}
