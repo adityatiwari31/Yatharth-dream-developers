@@ -8,14 +8,14 @@ import { slugify } from "@/lib/units";
 type Room = { label: string; size: string };
 type Form = {
   name: string; slug: string; status: VillaStatus; featured: boolean; order: number;
-  tagline: string; description: string; facing: string; plotLength: string; plotWidth: string; plotGaj: string;
+  tagline: string; description: string; facing: string; plotLength: string; plotWidth: string; plotGaj: string; showLandRegistration: boolean;
   floors: string; bedrooms: string; actualPrice: string; discountedPrice: string; offers: string; highlights: string; rooms: Room[]; location: string; mapUrl: string;
   videoUrl: string; pdfUrl: string; images: AdminImage[];
 };
 
 const EMPTY: Form = {
   name: "", slug: "", status: "design", featured: false, order: 0, tagline: "", description: "", facing: "",
-  plotLength: "", plotWidth: "", plotGaj: "", floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", rooms: [], location: "", mapUrl: "",
+  plotLength: "", plotWidth: "", plotGaj: "", showLandRegistration: false, floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", rooms: [], location: "", mapUrl: "",
   videoUrl: "", pdfUrl: "", images: [],
 };
 
@@ -24,7 +24,7 @@ function toForm(v: VillaJSON): Form {
     name: v.name, slug: v.slug, status: v.status, featured: v.featured, order: v.order ?? 0, tagline: v.tagline, description: v.description,
     facing: v.facing, plotLength: v.plotLength ? String(v.plotLength) : "", plotWidth: v.plotWidth ? String(v.plotWidth) : "",
     plotGaj: v.plotGaj ? String(v.plotGaj) : "", floors: v.floors, bedrooms: v.bedrooms ? String(v.bedrooms) : "",
-    actualPrice: v.actualPrice ? String(v.actualPrice) : "", discountedPrice: v.discountedPrice ? String(v.discountedPrice) : "", offers: (v.offers ?? []).join("\n"),
+    actualPrice: v.actualPrice ? String(v.actualPrice) : "", discountedPrice: v.discountedPrice ? String(v.discountedPrice) : "", offers: (v.offers ?? []).join("\n"), showLandRegistration: Boolean(v.showLandRegistration),
     highlights: v.highlights.join("\n"), rooms: v.rooms.map((r) => ({ label: r.label, size: r.size })), location: v.location, mapUrl: v.mapUrl,
     videoUrl: v.videoUrl, pdfUrl: v.pdfUrl, images: v.images.map((i) => ({ url: i.url, publicId: i.publicId, alt: i.alt })),
   };
@@ -221,6 +221,10 @@ export default function ManageVillas({ adminKey }: { adminKey: string }) {
           <Field label="Offer gifts" hint="One gift per line, e.g. LED TV, Refrigerator, Washing Machine">
             <textarea className="input resize-y" rows={3} value={editing.form.offers} onChange={(e) => set("offers", e.target.value)} />
           </Field>
+          <label className="flex items-start gap-3 rounded-xl border border-line bg-cream/60 p-3 text-[0.92rem]">
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#96691f]" checked={editing.form.showLandRegistration} onChange={(e) => set("showLandRegistration", e.target.checked)} />
+            <span><strong className="block">Show land registration statement for this villa</strong><span className="text-muted">Displays: “Registree of land end to end on our terms” on this villa's public page.</span></span>
+          </label>
 
           <Field label="Highlights" hint="One per line">
             <textarea className="input resize-y" rows={4} value={editing.form.highlights} onChange={(e) => set("highlights", e.target.value)} />
