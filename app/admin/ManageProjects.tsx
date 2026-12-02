@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ImageUploader, { type AdminImage } from "./ImageUploader";
-import type { ProjectJSON, ProjectCategory, ProjectUnit } from "@/lib/projectTypes";
+import type { ProjectJSON } from "@/lib/projectTypes";
 import { slugify } from "@/lib/units";
 
 type CategoryForm = {
@@ -72,7 +72,7 @@ export default function ManageProjects({ adminKey }: { adminKey: string }) {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3"><div><h3 className="!text-lg">Villa categories</h3><p className="text-xs text-muted">Each category owns one common price, layout, feature list and photos.</p></div><button type="button" className="btn btn-outline !min-h-9 !px-3 !py-1.5 text-sm" onClick={() => update("categories", [...editing.form.categories, emptyCategory(editing.form.categories.length + 1)])}>+ Add category</button></div>
       {editing.form.categories.map((c, i) => <div key={c.slug} className="mt-4 rounded-xl border border-line p-4">
-        <div className="flex items-center justify-between gap-3"><strong>{c.name || `Category ${i + 1}`}</strong><button type="button" className="text-xs font-medium text-danger" onClick={() => { const nextCats = editing.form.categories.filter((_, k) => k !== i); const valid = new Set(nextCats.map((x) => x.slug)); update("categories", nextCats); update("units", editing.form.units.filter((u) => valid.has(u.categorySlug))); }}>Remove category</button></div>
+        <div className="flex items-center justify-between gap-3"><strong>{c.name || `Category ${i + 1}`}</strong><button type="button" className="text-xs font-medium text-danger" onClick={() => { const assigned = editing.form.units.filter((u) => u.categorySlug === c.slug).length; if (assigned) { setMessage(`Move or remove the ${assigned} unit(s) assigned to this category before deleting it.`); return; } update("categories", editing.form.categories.filter((_, k) => k !== i)); }}>Remove category</button></div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="Category name"><input className="input" value={c.name} onChange={(e) => updateCategory(i, { name: e.target.value })}/></Field>
           <Field label="Category key (used to assign units)"><input className="input" value={c.slug} onChange={(e) => { const slug = slugify(e.target.value); updateCategory(i, { slug }); update("units", editing.form.units.map((u) => u.categorySlug === c.slug ? { ...u, categorySlug: slug } : u)); }}/></Field>
