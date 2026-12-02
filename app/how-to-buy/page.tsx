@@ -3,6 +3,7 @@ import Link from "next/link";
 import PaymentEstimator from "./PaymentEstimator";
 import { WhatsAppIcon } from "@/components/Icons";
 import { PAYMENT_PLAN, WA_GENERAL, WHATSAPP_DISPLAY, INSTAGRAM_HANDLE, COMPANY } from "@/lib/config";
+import BankPartners from "@/components/BankPartners";
 
 export const metadata: Metadata = {
   title: "How to buy: steps, payment plan and FAQ",
@@ -77,8 +78,10 @@ export default function HowToBuyPage() {
       <section id="payment" className="bg-pine text-on-pine" aria-labelledby="pay-heading">
         <div className="wrap section-pad grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <div>
-            <h2 id="pay-heading" className="text-on-pine">
-              20–30% down payment. 70–80% bank loan, subject to approval.
+            <h2 id="pay-heading" className="text-on-pine !text-[clamp(1.65rem,3vw,2.4rem)]">
+              <span className="block whitespace-nowrap">20–30% down payment.</span>
+              <span className="block whitespace-nowrap">70–80% bank loan</span>
+              <span className="mt-1 block text-[0.72em]">subject to approval.</span>
             </h2>
             <p className="mt-4 text-on-pine/85">
               You bring the down payment. We introduce you to the bank, help with the documents and the loan covers the rest of the price. Your EMI
@@ -90,6 +93,9 @@ export default function HowToBuyPage() {
             </a>
           </div>
           <PaymentEstimator />
+          <div className="lg:col-span-2">
+            <BankPartners dark />
+          </div>
         </div>
       </section>
 
