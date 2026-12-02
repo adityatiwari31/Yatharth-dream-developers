@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Gallery from "@/components/Gallery";
 import { CheckIcon, WhatsAppIcon } from "@/components/Icons";
 import { getProjectBySlug } from "@/lib/data";
-import { BRAND_NAME, SITE_URL, waLink } from "@/lib/config";
+import { SITE_URL, waLink } from "@/lib/config";
 
 export const revalidate = 60;
 type Props = { params: Promise<{ slug: string; category: string }> };
@@ -25,7 +25,7 @@ export default async function ProjectCategoryPage({ params }: Props) {
       <div><p className="kicker">{project.name} · villa category</p><h1 className="mt-2 !text-[2rem] sm:!text-[2.5rem]">{item.name}</h1>
         {item.description && <p className="mt-3 whitespace-pre-line text-muted">{item.description}</p>}
         {(item.actualPrice > 0 || item.discountedPrice > 0) && <div className="mt-5 rounded-2xl border border-brass/30 bg-brass-pale/40 p-5"><p className="text-sm text-muted">Common price for this category</p><div className="mt-1 flex flex-wrap items-baseline gap-3">{item.discountedPrice > 0 && <strong className="text-2xl text-brass">₹{item.discountedPrice.toLocaleString("en-IN")}</strong>}{item.actualPrice > item.discountedPrice && <span className="text-muted line-through">₹{item.actualPrice.toLocaleString("en-IN")}</span>}</div><p className="mt-1 text-xs text-muted">The same listed price applies to every unit in this category, subject to confirmation.</p></div>}
-        <dl className="mt-5 grid grid-cols-2 gap-3">{item.plotLength > 0 && <Fact label="Plot length" value={`${item.plotLength} ft`}/ >}{item.plotWidth > 0 && <Fact label="Plot width" value={`${item.plotWidth} ft`}/ >}{item.plotGaj > 0 && <Fact label="Plot area" value={`${item.plotGaj} gaj`}/ >}{item.floors && <Fact label="Floors" value={item.floors}/ >}{item.bedrooms > 0 && <Fact label="Bedrooms" value={String(item.bedrooms)}/ >}</dl>
+        <dl className="mt-5 grid grid-cols-2 gap-3">{item.plotLength > 0 && <Fact label="Plot length" value={`${item.plotLength} ft`}/>}{item.plotWidth > 0 && <Fact label="Plot width" value={`${item.plotWidth} ft`}/ >}{item.plotGaj > 0 && <Fact label="Plot area" value={`${item.plotGaj} gaj`}/ >}{item.floors && <Fact label="Floors" value={item.floors}/ >}{item.bedrooms > 0 && <Fact label="Bedrooms" value={String(item.bedrooms)}/ >}</dl>
         <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-wa mt-6"><WhatsAppIcon className="h-4 w-4"/> Enquire about this category</a>
       </div>
     </div>
