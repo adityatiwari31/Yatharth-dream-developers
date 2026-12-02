@@ -6,9 +6,11 @@ import ManageReviews from "./ManageReviews";
 import ManageEnquiries from "./ManageEnquiries";
 import ManageNotices from "./ManageNotices";
 import ManageFounders from "./ManageFounders";
+import ManageProjects from "./ManageProjects";
 
 const TABS = [
   { id: "villas", label: "Villas" },
+  { id: "projects", label: "Projects & categories" },
   { id: "notices", label: "Upcoming bar" },
   { id: "reviews", label: "Reviews" },
   { id: "enquiries", label: "Enquiries" },
@@ -113,6 +115,7 @@ export default function AdminPage() {
       </div>
       <div className="mt-6">
         {tab === "villas" && <ManageVillas adminKey={adminKey} />}
+        {tab === "projects" && <ManageProjects adminKey={adminKey} />}
         {tab === "reviews" && <ManageReviews adminKey={adminKey} />}
         {tab === "enquiries" && <ManageEnquiries adminKey={adminKey} />}
         {tab === "notices" && <ManageNotices adminKey={adminKey} />}

@@ -3,6 +3,8 @@ import { Villa, toVillaJSON, type VillaJSON, type VillaStatus } from "@/lib/mode
 import { Review, toReviewJSON, type ReviewJSON } from "@/lib/models/Review";
 import { Notice, toNoticeJSON } from "@/lib/models/Notice";
 import { Settings, toFounderJSON } from "@/lib/models/Settings";
+import { Project, toProjectJSON } from "@/lib/models/Project";
+import type { ProjectJSON } from "@/lib/projectTypes";
 import { FOUNDERS } from "@/lib/config";
 import type { FounderJSON, NoticeJSON } from "@/lib/villaTypes";
 
@@ -35,6 +37,20 @@ export function getHomeVillas(limit: number) {
     const docs = await Villa.find().sort(villaSort).limit(limit).lean();
     return docs.map(toVillaJSON);
   }, [] as VillaJSON[]);
+}
+
+export function getProjects(limit = 0) {
+  return safe(async () => {
+    const docs = await Project.find().sort({ featured: -1, order: 1, createdAt: -1 }).limit(limit).lean();
+    return docs.map(toProjectJSON);
+  }, [] as ProjectJSON[]);
+}
+
+export function getProjectBySlug(slug: string) {
+  return safe(async () => {
+    const doc = await Project.findOne({ slug }).lean();
+    return doc ? toProjectJSON(doc) : null;
+  }, null as ProjectJSON | null);
 }
 
 export function getVillaBySlug(slug: string) {

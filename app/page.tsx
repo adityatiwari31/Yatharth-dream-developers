@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import VillaCard from "@/components/VillaCard";
+import ProjectCard from "@/components/ProjectCard";
 import ReviewCard from "@/components/ReviewCard";
 import PaymentPlan from "@/components/PaymentPlan";
 import SectionHeading from "@/components/SectionHeading";
 import VastuSection from "@/components/VastuSection";
 import UpcomingBar from "@/components/UpcomingBar";
 import { WhatsAppIcon, CheckIcon, InstagramIcon } from "@/components/Icons";
-import { getHomeVillas, getApprovedReviews, getReviewStats, getActiveNotices } from "@/lib/data";
+import { getHomeVillas, getApprovedReviews, getReviewStats, getActiveNotices, getProjects } from "@/lib/data";
 import {
   BRAND_SLOGAN,
   BRAND_TAGLINE,
@@ -39,11 +40,12 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const [villas, reviews, stats, notices] = await Promise.all([
+  const [villas, reviews, stats, notices, projects] = await Promise.all([
     getHomeVillas(HOME_VILLA_COUNT),
     getApprovedReviews(HOME_REVIEW_COUNT),
     getReviewStats(),
     getActiveNotices(),
+    getProjects(2),
   ]);
 
   return (
@@ -52,7 +54,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden">
         <div className="wrap grid items-center gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-[1.05fr_.95fr] lg:gap-14 lg:pb-20 lg:pt-16">
           <div>
-            <p className="rise kicker">Upcoming project: Jaipur Vatika, 15 villas near the Ring Road</p>
+            <p className="rise kicker">{projects[0] ? `${projects[0].name}: ${projects[0].categories.length} villa types, ${projects[0].units.length} homes` : "Upcoming project: Krishna Vatika, Jaipur Vatika · 4 villa types"}</p>
             <h1 className="rise rise-2 mt-3">{BRAND_TAGLINE}</h1>
             <p className="rise rise-2 mt-3 font-hindi text-[1.3rem] text-brass sm:text-[1.5rem]">{BRAND_TAGLINE_HI}</p>
             <p className="rise rise-3 lead mt-5">
@@ -70,7 +72,7 @@ export default async function HomePage() {
             <dl className="rise rise-4 mt-9 grid max-w-md grid-cols-2 gap-3">
               <div className="fact">
                 <dt className="text-[0.8rem] text-muted">Upcoming project</dt>
-                <dd className="font-display text-[1.35rem] leading-tight">15 villas, Jaipur Vatika</dd>
+                <dd className="font-display text-[1.35rem] leading-tight">{projects[0] ? `${projects[0].units.length} villas across ${projects[0].categories.length} types` : "17 villas · 4 types"}</dd>
               </div>
               <div className="fact">
                 <dt className="text-[0.8rem] text-muted">Under construction</dt>
@@ -126,6 +128,7 @@ export default async function HomePage() {
           text="Tap a villa to see every picture, the floor plans and room sizes."
           link={{ href: "/villas", label: "See all villas" }}
         />
+        {projects.length > 0 && <div className="mb-7 grid gap-6 sm:grid-cols-2">{projects.map((project) => <ProjectCard key={project._id} project={project}/>)}</div>}
         {villas.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {villas.map((v, i) => (
