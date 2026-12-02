@@ -13,6 +13,7 @@ type CategoryForm = {
 type UnitForm = { unitNumber: string; categorySlug: string; status: "available" | "reserved" | "sold"; note: string };
 type Form = { name: string; slug: string; tagline: string; description: string; location: string; mapUrl: string; featured: boolean; order: string; images: AdminImage[]; categories: CategoryForm[]; units: UnitForm[] };
 const emptyCategory = (n: number): CategoryForm => ({ slug: `category-${String.fromCharCode(96 + n)}`, name: `Category ${String.fromCharCode(64 + n)}`, description: "", plotLength: "", plotWidth: "", plotGaj: "", floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", images: [], videoUrl: "", pdfUrl: "" });
+function nextCategory(categories: CategoryForm[]) { let n = 1; while (categories.some((c) => c.slug === `category-${String.fromCharCode(96 + n)}`)) n += 1; return emptyCategory(n); }
 const EMPTY: Form = { name: "", slug: "", tagline: "", description: "", location: "", mapUrl: "", featured: false, order: "0", images: [], categories: [emptyCategory(1), emptyCategory(2), emptyCategory(3), emptyCategory(4)], units: [] };
 function toForm(p: ProjectJSON): Form {
   return { name: p.name, slug: p.slug, tagline: p.tagline, description: p.description, location: p.location, mapUrl: p.mapUrl, featured: p.featured, order: String(p.order),
@@ -70,12 +71,12 @@ export default function ManageProjects({ adminKey }: { adminKey: string }) {
       <div className="mt-4"><Field label="Project photos"><ImageUploader images={editing.form.images} onChange={(images) => update("images", images)} adminKey={adminKey}/></Field></div>
       <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={editing.form.featured} onChange={(e) => update("featured", e.target.checked)}/> Feature this project</label>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3"><div><h3 className="!text-lg">Villa categories</h3><p className="text-xs text-muted">Each category owns one common price, layout, feature list and photos.</p></div><button type="button" className="btn btn-outline !min-h-9 !px-3 !py-1.5 text-sm" onClick={() => update("categories", [...editing.form.categories, emptyCategory(editing.form.categories.length + 1)])}>+ Add category</button></div>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3"><div><h3 className="!text-lg">Villa categories</h3><p className="text-xs text-muted">Each category owns one common price, layout, feature list and photos.</p></div><button type="button" className="btn btn-outline !min-h-9 !px-3 !py-1.5 text-sm" onClick={() => update("categories", [...editing.form.categories, nextCategory(editing.form.categories)])}>+ Add category</button></div>
       {editing.form.categories.map((c, i) => <div key={c.slug} className="mt-4 rounded-xl border border-line p-4">
         <div className="flex items-center justify-between gap-3"><strong>{c.name || `Category ${i + 1}`}</strong><button type="button" className="text-xs font-medium text-danger" onClick={() => { const assigned = editing.form.units.filter((u) => u.categorySlug === c.slug).length; if (assigned) { setMessage(`Move or remove the ${assigned} unit(s) assigned to this category before deleting it.`); return; } update("categories", editing.form.categories.filter((_, k) => k !== i)); }}>Remove category</button></div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="Category name"><input className="input" value={c.name} onChange={(e) => updateCategory(i, { name: e.target.value })}/></Field>
-          <Field label="Category key (used to assign units)"><input className="input" value={c.slug} onChange={(e) => { const slug = slugify(e.target.value); updateCategory(i, { slug }); update("units", editing.form.units.map((u) => u.categorySlug === c.slug ? { ...u, categorySlug: slug } : u)); }}/></Field>
+          <Field label="Category ID (managed automatically)"><input className="input" value={c.slug} readOnly/></Field>
           <Field label="Plot length (ft)"><input className="input" type="number" value={c.plotLength} onChange={(e) => updateCategory(i, { plotLength: e.target.value })}/></Field>
           <Field label="Plot width (ft)"><input className="input" type="number" value={c.plotWidth} onChange={(e) => updateCategory(i, { plotWidth: e.target.value })}/></Field>
           <Field label="Plot area (gaj)"><input className="input" type="number" value={c.plotGaj} onChange={(e) => updateCategory(i, { plotGaj: e.target.value })}/></Field>
