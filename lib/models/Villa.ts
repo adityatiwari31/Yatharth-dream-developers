@@ -24,6 +24,14 @@ const RoomSchema = new Schema(
   { _id: false },
 );
 
+const NearbyLocationSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    distance: { type: Number, required: true, min: 0 },
+  },
+  { _id: false },
+);
+
 const VillaSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -41,6 +49,7 @@ const VillaSchema = new Schema(
     discountedPrice: { type: Number, default: 0, min: 0 },
     offers: { type: [String], default: [] },
     showLandRegistration: { type: Boolean, default: false },
+    nearbyLocations: { type: [NearbyLocationSchema], default: [] },
     highlights: { type: [String], default: [] },
     rooms: { type: [RoomSchema], default: [] },
     location: { type: String, default: "" },
@@ -74,6 +83,7 @@ export function toVillaJSON(doc: any): VillaJSON {
     discountedPrice: doc.discountedPrice ?? 0,
     offers: doc.offers ?? [],
     showLandRegistration: Boolean(doc.showLandRegistration),
+    nearbyLocations: (doc.nearbyLocations ?? []).map((item: any) => ({ name: item.name ?? "", distance: item.distance ?? 0 })),
     location: doc.location ?? "",
     mapUrl: doc.mapUrl ?? "",
     videoUrl: doc.videoUrl ?? "",
