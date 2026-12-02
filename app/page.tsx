@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import VillaCard from "@/components/VillaCard";
+import ProjectCard from "@/components/ProjectCard";
 import ReviewCard from "@/components/ReviewCard";
 import PaymentPlan from "@/components/PaymentPlan";
 import SectionHeading from "@/components/SectionHeading";
 import VastuSection from "@/components/VastuSection";
 import UpcomingBar from "@/components/UpcomingBar";
 import { WhatsAppIcon, CheckIcon, InstagramIcon } from "@/components/Icons";
-import { getHomeVillas, getApprovedReviews, getReviewStats, getActiveNotices } from "@/lib/data";
+import { getHomeVillas, getApprovedReviews, getReviewStats, getActiveNotices, getProjects } from "@/lib/data";
 import {
   BRAND_SLOGAN,
   BRAND_TAGLINE,
@@ -39,11 +40,12 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const [villas, reviews, stats, notices] = await Promise.all([
+  const [villas, reviews, stats, notices, projects] = await Promise.all([
     getHomeVillas(HOME_VILLA_COUNT),
     getApprovedReviews(HOME_REVIEW_COUNT),
     getReviewStats(),
     getActiveNotices(),
+    getProjects(2),
   ]);
 
   return (
@@ -126,6 +128,7 @@ export default async function HomePage() {
           text="Tap a villa to see every picture, the floor plans and room sizes."
           link={{ href: "/villas", label: "See all villas" }}
         />
+        {projects.length > 0 && <div className="mb-7 grid gap-6 sm:grid-cols-2">{projects.map((project) => <ProjectCard key={project._id} project={project}/>)}</div>}
         {villas.length ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {villas.map((v, i) => (
