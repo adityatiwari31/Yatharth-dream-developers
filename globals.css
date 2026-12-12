@@ -1,0 +1,281 @@
+@import "tailwindcss";
+
+/* ── Design tokens ──────────────────────────────────────────────────────────
+   White and blue. The colour NAMES are kept from the earlier warm theme
+   (paper, cream, brass, pine) so every page keeps working; only the values
+   changed. Read them as: paper = page, cream = tinted section, brass = blue
+   accent, pine = deep blue band. */
+@theme {
+  /* Surfaces */
+  --color-paper: #ffffff;      /* page background */
+  --color-cream: #f3f6fc;      /* tinted sections, fact boxes */
+  --color-card: #ffffff;       /* cards */
+  --color-line: #e0e7f1;       /* hairlines, borders */
+  --color-line-strong: #c2cee0;
+
+  /* Ink */
+  --color-ink: #10203f;        /* headings, body */
+  --color-muted: #56637c;      /* secondary text */
+
+  /* Blue accent */
+  --color-brass: #1d4ed8;      /* links, prices, buttons: text-safe on white */
+  --color-brass-light: #a8c7ff; /* accents on deep blue, small chips */
+  --color-brass-pale: #e7efff; /* pale blue panels */
+
+  /* Deep blue: bands and footer */
+  --color-pine: #173b91;
+  --color-pine-deep: #0c2461;
+  --color-on-pine: #f2f6ff;
+
+  --color-whatsapp: #25d366;
+  --color-danger: #c0392b;
+  --color-ok: #1f7a47;
+  --color-star: #f5a623;       /* rating stars */
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-hindi: var(--font-tiro), "Noto Sans Devanagari", sans-serif;
+
+  --shadow-warm: 0 14px 34px -14px rgba(16, 32, 63, 0.28), 0 2px 6px rgba(16, 32, 63, 0.06);
+  --shadow-soft: 0 1px 2px rgba(16, 32, 63, 0.05), 0 10px 26px -18px rgba(16, 32, 63, 0.22);
+
+  --radius-arch: 22px;         /* picture frames (hero, founders) */
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.65;
+    overflow-x: clip; /* nothing may push a phone screen sideways */
+    /* room for the floating "Upcoming" bar on the home page (set by UpcomingBar) */
+    padding-bottom: var(--notice-h, 0px);
+    transition: padding-bottom 0.3s ease;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display text-ink;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  h1 { @apply text-[2.2rem] sm:text-[2.9rem] lg:text-[3.4rem]; font-weight: 800; }
+  h2 { @apply text-[1.65rem] sm:text-[1.95rem] lg:text-[2.2rem]; }
+  h3 { @apply text-[1.12rem] sm:text-[1.2rem]; letter-spacing: -0.01em; }
+
+  p { max-width: 64ch; }
+
+  a { color: inherit; }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brass-light);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection { background: var(--color-brass-pale); }
+
+  img, video { max-width: 100%; height: auto; }
+}
+
+/* ── Reusable pieces ────────────────────────────────────────────────────── */
+@utility wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 32px);
+}
+
+@utility section-pad {
+  padding-block: clamp(44px, 6.5vw, 84px);
+}
+
+@utility arch {
+  border-radius: var(--radius-arch);
+  overflow: hidden;
+}
+
+@utility card {
+  @apply bg-card border border-line rounded-2xl;
+  box-shadow: var(--shadow-soft);
+}
+
+@utility lead {
+  @apply text-[1.05rem] sm:text-[1.13rem] text-muted;
+  line-height: 1.6;
+}
+
+@utility kicker {
+  @apply text-brass font-semibold text-sm;
+}
+
+/* small rounded label above a heading */
+@utility pill {
+  @apply inline-block rounded-full bg-brass-pale px-3 py-1 text-[0.78rem] font-semibold text-brass;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[0.95rem] font-semibold no-underline transition;
+  min-height: 46px;
+}
+
+@utility btn-primary {
+  @apply bg-brass text-white;
+  box-shadow: 0 10px 22px -12px rgba(29, 78, 216, 0.7);
+}
+.btn-primary:hover { filter: brightness(1.08); }
+
+/* white button, for the deep blue bands */
+@utility btn-light {
+  @apply bg-white text-brass;
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.5);
+}
+.btn-light:hover { filter: brightness(0.96); }
+
+@utility btn-outline {
+  @apply border border-brass/60 text-brass bg-transparent;
+}
+.btn-outline:hover { @apply bg-brass text-white; }
+
+@utility btn-wa {
+  @apply bg-whatsapp text-[#06301a];
+  box-shadow: 0 8px 20px -10px rgba(37, 211, 102, 0.6);
+}
+.btn-wa:hover { filter: brightness(1.04); }
+
+@utility btn-ghost-light {
+  @apply border border-on-pine/60 text-on-pine bg-transparent;
+}
+.btn-ghost-light:hover { @apply bg-on-pine/10; }
+
+@utility input {
+  @apply w-full rounded-xl border border-line-strong bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/70;
+}
+.input:focus { @apply border-brass outline-none; box-shadow: 0 0 0 3px var(--color-brass-pale); }
+
+@utility label {
+  @apply block text-sm font-medium text-ink mb-1.5;
+}
+
+@utility fact {
+  @apply rounded-xl bg-cream px-4 py-3;
+}
+
+@utility prose-ydd {
+  & p { @apply mb-4 text-ink/90; }
+  & p:last-child { @apply mb-0; }
+}
+
+/* "Sold out" ribbon across the top-right corner of a card picture (components/SoldRibbon.tsx).
+   It sits far enough from the corner to leave room for the heart button. */
+.sold-ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 150px;
+  height: 150px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sold-ribbon > span {
+  position: absolute;
+  top: 46px;
+  right: -50px;
+  width: 220px;
+  padding: 6px 0;
+  transform: rotate(45deg);
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2b1d16;
+  background: linear-gradient(90deg, #a97a26 0%, #e2bb6f 24%, #f8ecc9 50%, #e2bb6f 76%, #a97a26 100%);
+  border-block: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 14px -6px rgba(16, 32, 63, 0.6);
+}
+
+/* The line that runs from right to left across the top of the home page (components/Ticker.tsx).
+   Two identical halves sit side by side; sliding by exactly one half makes the loop seamless. */
+.ticker { overflow: hidden; white-space: nowrap; }
+.ticker-track {
+  display: inline-flex;
+  min-width: 100%;
+  animation: ticker var(--ticker-time, 40s) linear infinite;
+  will-change: transform;
+}
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-half { display: inline-flex; flex: none; min-width: 100vw; justify-content: space-around; }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker-half + .ticker-half { display: none; }
+}
+
+/* hero entrance: the one page-load moment */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.7s cubic-bezier(.2,.7,.2,1) both; }
+.rise-2 { animation-delay: 0.1s; }
+.rise-3 { animation-delay: 0.2s; }
+.rise-4 { animation-delay: 0.3s; }
+
+/* Photos further down a page (the cards) wait until the page itself has finished loading, so they never
+   compete with the text and the first photo on a slow connection. components/AfterLoad.tsx then puts
+   "page-loaded" on <html> and they load as usual, a little ahead of the visitor's scrolling.
+   Their boxes have a fixed shape, so nothing moves. Browsers that do not know this rule ignore it. */
+html:not(.page-loaded) .later-photo { content-visibility: auto; }
+
+/* the opening popup fades in */
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.pop { animation: pop 0.25s ease-out both; }
+
+/* horizontal scroller without a visible scrollbar */
+.scroller { scrollbar-width: none; }
+.scroller::-webkit-scrollbar { display: none; }
+
+/* star rating input */
+.stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.stars label { cursor: pointer; color: var(--color-line-strong); font-size: 1.9rem; line-height: 1; padding: 2px; }
+.stars { display: inline-flex; flex-direction: row-reverse; }
+.stars input:checked ~ label,
+.stars label:hover,
+.stars label:hover ~ label,
+/* each star sits in its own wrapper, so light up the chosen star and every star below it */
+.stars span:has(input:checked) ~ span label,
+.stars span:hover ~ span label { color: var(--color-star); }
+.stars input:focus-visible + label { outline: 3px solid var(--color-brass-light); border-radius: 6px; }
+
+/* details/summary FAQ */
+.faq details { @apply border-b border-line py-3; }
+.faq summary { @apply cursor-pointer font-semibold list-none flex justify-between gap-3; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--color-brass); font-size: 1.3rem; line-height: 1; }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { @apply mt-2 text-muted; }
