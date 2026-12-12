@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
     loaderFile: "./lib/cloudinaryLoader.ts",
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
+  // The "How to buy" page was removed. Old links and search results for it go to the home page.
+  async redirects() {
+    return [{ source: "/how-to-buy", destination: "/", permanent: true }];
+  },
 };
 
 export default nextConfig;

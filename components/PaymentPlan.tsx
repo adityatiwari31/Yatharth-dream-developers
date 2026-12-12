@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { PAYMENT_PLAN } from "@/lib/config";
+import { PAYMENT_PLAN, WA_GENERAL } from "@/lib/config";
+import { WhatsAppIcon } from "@/components/Icons";
 import BankPartners from "@/components/BankPartners";
 
 /**
@@ -11,16 +11,13 @@ export default function PaymentPlan({ compact = false }: { compact?: boolean }) 
 
   if (compact) {
     return (
-      <aside className="rounded-2xl border border-brass/30 bg-brass-pale/60 p-5">
+      <aside className="rounded-2xl border border-brass/25 bg-brass-pale/50 p-5">
         <h3 className="!text-[1.05rem]">How you pay</h3>
         <div className="mt-3 flex gap-4">
           <Split big={`${downPaymentMin}–${downPaymentMax}%`} small="down payment, paid by you" />
           <Split big={`${loanMin}–${loanMax}%`} small="home loan from a bank, arranged with our help" />
         </div>
         <p className="mt-3 text-[0.85rem] text-muted">{note}</p>
-        <Link href="/how-to-buy" className="mt-2 inline-block text-[0.9rem] font-medium text-brass">
-          See the full payment plan
-        </Link>
       </aside>
     );
   }
@@ -35,9 +32,9 @@ export default function PaymentPlan({ compact = false }: { compact?: boolean }) 
           <p className="mt-4 max-w-xl text-on-pine/85">
             You pay the agreed down payment. We can introduce you to a bank and help with paperwork. The final loan amount depends on bank approval and eligibility. {note}
           </p>
-          <Link href="/how-to-buy" className="btn btn-primary mt-6">
-            See how buying works
-          </Link>
+          <a href={WA_GENERAL} target="_blank" rel="noopener" className="btn btn-light mt-6">
+            <WhatsAppIcon className="h-4 w-4" /> Ask about the home loan
+          </a>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div className="rounded-2xl border border-brass-light/40 bg-pine-deep/60 p-5">

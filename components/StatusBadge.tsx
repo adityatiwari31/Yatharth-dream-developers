@@ -1,10 +1,9 @@
 import { STATUS_LABEL, type VillaStatus } from "@/lib/villaTypes";
 
 const TONE: Record<VillaStatus, string> = {
-  design: "bg-brass-pale text-brass",
-  upcoming: "bg-pine text-on-pine",
-  ongoing: "bg-[#fde7d2] text-[#8a4b12]",
-  completed: "bg-[#e3efe6] text-ok",
+  design: "bg-[#e3f4e8] text-[#1c6b3a]",
+  ongoing: "bg-[#fff0d6] text-[#8a5a00]",
+  sold: "bg-[#eceff5] text-[#4a556b]",
 };
 
 export default function StatusBadge({ status, className = "" }: { status: VillaStatus; className?: string }) {

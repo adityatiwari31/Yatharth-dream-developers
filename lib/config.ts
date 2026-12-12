@@ -6,6 +6,8 @@
 export const BRAND_NAME = "Yatharth Dream Devlopers";
 export const BRAND_LEGAL_NAME = "Yatharth Dream Devlopers Private Limited";
 export const BRAND_TAGLINE = "Villas made for your plot";
+// The Hindi line under the headline and in the footer. A small font file was made for exactly these letters;
+// if you change the line, the site uses the full Hindi font by itself (see app/layout.tsx).
 export const BRAND_TAGLINE_HI = "अपना प्लॉट, अपना विला, अपना सपना";
 export const BRAND_SLOGAN = "Your Plot. Your Villa. Your Dream.";
 
@@ -122,13 +124,36 @@ export const NEARBY_PROJECTS = [
 // Hero picture on the home page. Paste a Cloudinary URL here once you have uploaded one;
 // until then the elevation from the old site is used.
 export const HERO_IMAGE = "/seed/villa-18x35-elevation.jpg";
+// Lighter, square copies of that photo for the home page, as [width in pixels, file]. The home page uses these until
+// hero photos are added in /admin → Home page (those are cut and resized by Cloudinary). The JPEG above stays for link previews.
+export const HERO_IMAGE_LIGHT: [number, string][] = [
+  [640, "/seed/villa-18x35-elevation-640.webp"],
+  [750, "/seed/villa-18x35-elevation-750.webp"],
+  [1056, "/seed/villa-18x35-elevation-1056.webp"],
+];
 export const HERO_IMAGE_ALT = "3D elevation of a modern villa with an arched window, wooden slats and a terrace garden, lit at sunset";
 
 // How many villas the home page shows (featured first, then newest).
 export const HOME_VILLA_COUNT = 6;
 
-// How many reviews the home page shows.
-export const HOME_REVIEW_COUNT = 3;
+// The line that runs across the top of the home page, until it is changed in /admin → Home page.
+// Put a "|" between separate points.
+export const DEFAULT_TICKER_TEXT =
+  "5+ years of building homes in Jaipur | Registered private limited company | Villas planned around your plot | Home loan help from our finance partners";
+
+// The "About us" text on the About page, until it is changed in /admin → About us.
+export const DEFAULT_ABOUT = {
+  heading: "Villas made for your plot, built on trust",
+  text:
+    "Yatharth Dream Devlopers is a registered private limited company in Jaipur, Rajasthan. We buy plots in and around Vatika, plan them and build villas on them: one team from the first drawing to the finished home.\n\nEvery villa is planned for the size and shape of its plot, and you can see the elevations, floor plans and prices on this website before you decide.",
+  points: ["Registered private limited company", "One team, from plot to finished villa", "Home loan help from our finance partners"],
+};
+
+// Company documents folder (About page).
+export const COMPANY_DOCUMENTS_URL = "https://drive.google.com/drive/folders/1hJVXAdghxoJV2V6COfuzd7HWqMM1FY2b?usp=sharing";
+
+// Other spellings people search for. Used only in the hidden search information and the footer.
+export const BRAND_ALSO_KNOWN_AS = ["Yatharth Dream Developers", "YD Developers"];
 
 // Helpers for WhatsApp links -----------------------------------------------
 export function waLink(message: string) {

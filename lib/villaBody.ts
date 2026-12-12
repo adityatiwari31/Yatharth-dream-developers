@@ -27,6 +27,8 @@ export function villaFromBody(body: any) {
     plotGaj: num(body.plotGaj),
     floors: str(body.floors, 120),
     bedrooms: Math.max(0, Math.round(num(body.bedrooms))),
+    unitsAvailable: Math.max(0, Math.round(num(body.unitsAvailable))),
+    frontRoad: str(body.frontRoad, 60),
     actualPrice: Math.max(0, num(body.actualPrice)),
     discountedPrice: Math.max(0, num(body.discountedPrice)),
     offers: strList(body.offers).slice(0, 20),
@@ -42,6 +44,7 @@ export function villaFromBody(body: any) {
     videoUrl: isHttpUrl(str(body.videoUrl, 600)) ? str(body.videoUrl, 600) : "",
     pdfUrl: isHttpUrl(str(body.pdfUrl, 600)) ? str(body.pdfUrl, 600) : "",
     featured: bool(body.featured),
+    soldOut: false, // clears the earlier tick; "Sold Out" is chosen as the status now
     order: num(body.order),
   };
 }

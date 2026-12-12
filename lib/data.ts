@@ -2,23 +2,40 @@ import { connectDB, hasDatabase } from "@/lib/mongodb";
 import { Villa, toVillaJSON, type VillaJSON, type VillaStatus } from "@/lib/models/Villa";
 import { Review, toReviewJSON, type ReviewJSON } from "@/lib/models/Review";
 import { Notice, toNoticeJSON } from "@/lib/models/Notice";
-import { Settings, toFounderJSON } from "@/lib/models/Settings";
+import { cache } from "react";
+import { Settings, toFounderJSON, toSiteJSON } from "@/lib/models/Settings";
 import { Project, toProjectJSON } from "@/lib/models/Project";
 import type { ProjectJSON } from "@/lib/projectTypes";
 import { FOUNDERS } from "@/lib/config";
 import type { FounderJSON, NoticeJSON } from "@/lib/villaTypes";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
-// Read helpers for pages. They never throw: when the database is not configured
-// or unreachable, pages render their empty states instead of crashing.
+// Read helpers for pages.
+// No database configured (or `next dev` / `next build` cannot reach it): pages render their empty states.
+// The live site cannot reach it: a quick failure (a dropped connection, say) is tried once more; if it still
+// fails, the helper fails too instead of answering "nothing here". Every public page is a saved copy that
+// Next.js refreshes in the background, and a refresh that fails leaves the last good copy in place.
+// (A page with no usable saved copy at that moment cannot be shown until the database answers again;
+// lib/revalidate.ts keeps that window short by rebuilding every page right after each change in /admin.)
+
+/** True on the running production site; false during `next build` and in `next dev`. */
+const isLiveSite = () => process.env.NODE_ENV === "production" && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD;
 
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   if (!hasDatabase) return fallback;
-  try {
+  const read = async () => {
     await connectDB();
-    return await fn();
+    return fn();
+  };
+  const started = Date.now();
+  try {
+    return await read();
   } catch (err) {
     console.error("[data]", err);
-    return fallback;
+    if (!isLiveSite()) return fallback;
+    if (Date.now() - started > 2000) throw err; // it already waited long: the database is really away
+    await new Promise((r) => setTimeout(r, 300));
+    return read(); // second and last try; if this fails as well the error goes up
   }
 }
 
@@ -101,4 +118,26 @@ export function getFounders() {
     const list = (doc?.founders ?? []).map(toFounderJSON).filter((f) => f.name);
     return list.length ? list : DEFAULT_FOUNDERS;
   }, DEFAULT_FOUNDERS);
+}
+
+/**
+ * What the owner set in /admin → Home page and → About us: hero photos, "What families say" slides,
+ * the running line, the opening popup and the About us section (starting values until saved).
+ * The layout and the page both ask for it; `cache` makes that one database read per page build.
+ */
+export const getSiteSettings = cache(() =>
+  safe(async () => toSiteJSON(await Settings.findOne({ key: "site" }).lean()), toSiteJSON(null)),
+);
+
+/**
+ * For the layout that every page shares. The opening popup must never be the reason a page fails,
+ * so a database problem here simply means "no popup this time" (the page's own content is then
+ * handled as described at the top of this file).
+ */
+export async function getPopup() {
+  try {
+    return (await getSiteSettings()).popup;
+  } catch {
+    return { image: { url: "", publicId: "" }, active: false };
+  }
 }

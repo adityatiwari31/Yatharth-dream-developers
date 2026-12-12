@@ -1,15 +1,30 @@
 // Plain types and labels shared by server and browser code.
 // (No Mongoose import here, so client components stay small.)
 
-export const VILLA_STATUSES = ["design", "upcoming", "ongoing", "completed"] as const;
+// The three categories a listing can be in, in the order they appear on the Villas page.
+export const VILLA_STATUSES = ["design", "ongoing", "sold"] as const;
 export type VillaStatus = (typeof VILLA_STATUSES)[number];
 
 export const STATUS_LABEL: Record<VillaStatus, string> = {
-  design: "Ready design",
-  upcoming: "Upcoming",
-  ongoing: "Under construction",
-  completed: "Completed",
+  design: "Ready to Sale",
+  ongoing: "Under Construction",
+  sold: "Sold Out",
 };
+
+/** Statuses that older records may still carry. The database keeps accepting them; the site reads them through toStatus(). */
+export const LEGACY_STATUSES = ["upcoming", "completed"] as const;
+
+/**
+ * The category a stored record belongs to. Older records can hold a status the site no longer offers
+ * ("upcoming" is listed with Under Construction, "completed" with Ready to Sale) or the earlier "Sold out" tick.
+ * `fallback` is used when a record has no status at all.
+ */
+export function toStatus(status: unknown, soldOutTick?: unknown, fallback: VillaStatus = "design"): VillaStatus {
+  if (soldOutTick === true || status === "sold") return "sold";
+  if (status === "ongoing" || status === "upcoming") return "ongoing";
+  if (status === "design" || status === "completed") return "design";
+  return fallback;
+}
 
 export type VillaImage = { url: string; publicId: string; alt: string };
 export type VillaRoom = { label: string; size: string };
@@ -29,6 +44,8 @@ export type VillaJSON = {
   plotGaj: number;
   floors: string;
   bedrooms: number;
+  unitsAvailable: number; // shown next to the name on the card; 0 = not shown
+  frontRoad: string; // width of the road in front, e.g. "30 ft"
   actualPrice: number;
   discountedPrice: number;
   offers: string[];
@@ -88,4 +105,22 @@ export type FounderJSON = {
   role: string;
   bio: string;
   photo: { url: string; publicId: string };
+};
+
+/** One slide of "What families say" on the home page: a photo and words chosen by the owner (managed in /admin → Home page). */
+export type StoryJSON = {
+  image: { url: string; publicId: string };
+  name: string;
+  detail: string; // e.g. the villa or project they bought
+  text: string;
+  rating: number; // 0 hides the stars
+};
+
+/** Everything the owner sets in /admin → Home page and /admin → About us. */
+export type SiteSettingsJSON = {
+  heroImages: VillaImage[]; // the photos that take turns beside the headline on the home page
+  stories: StoryJSON[];
+  ticker: { text: string; active: boolean }; // the line that runs across the top of the home page
+  popup: { image: { url: string; publicId: string }; active: boolean }; // the picture shown once when someone opens the site
+  about: { heading: string; text: string; points: string[]; image: { url: string; publicId: string } }; // image: the family photo beside the text (optional)
 };

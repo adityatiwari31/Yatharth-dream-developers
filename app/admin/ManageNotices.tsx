@@ -130,7 +130,7 @@ export default function ManageNotices({ adminKey }: { adminKey: string }) {
               <input className="input w-24" type="number" value={editing.form.order} onChange={(e) => set("order", Number(e.target.value) || 0)} />
             </label>
             <label className="flex items-end gap-2 pb-3 text-[0.92rem] font-medium">
-              <input type="checkbox" className="h-4 w-4 accent-[#96691f]" checked={editing.form.active} onChange={(e) => set("active", e.target.checked)} />
+              <input type="checkbox" className="h-4 w-4 accent-[#1d4ed8]" checked={editing.form.active} onChange={(e) => set("active", e.target.checked)} />
               Switched on
             </label>
           </div>

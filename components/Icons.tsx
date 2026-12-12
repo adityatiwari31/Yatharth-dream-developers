@@ -123,3 +123,10 @@ export function FacebookIcon({ className = "h-5 w-5" }: P) {
 export function YouTubeIcon({ className = "h-5 w-5" }: P) {
   return <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true"><path d="M23.2 7a3 3 0 0 0-2.1-2.1C19.2 4.4 12 4.4 12 4.4s-7.2 0-9.1.5A3 3 0 0 0 .8 7 31 31 0 0 0 .3 12a31 31 0 0 0 .5 5 3 3 0 0 0 2.1 2.1c1.9.5 9.1.5 9.1.5s7.2 0 9.1-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-5 31 31 0 0 0-.5-5zM9.6 15.7V8.3l6.3 3.7z" /></svg>;
 }
+export function RoadIcon({ className = "h-4 w-4" }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8 4L4 20M16 4l4 16M12 5v3M12 11v3M12 17v3" />
+    </svg>
+  );
+}

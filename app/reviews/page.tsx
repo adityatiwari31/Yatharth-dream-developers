@@ -10,6 +10,7 @@ export const revalidate = 60; // cached, refreshed within a minute (and instantl
 export const metadata: Metadata = {
   title: "Customer reviews",
   description: "Feedback and photos from families who bought a villa from us or visited our sites in Vatika, Jaipur.",
+  alternates: { canonical: "/reviews" },
 };
 
 export default async function ReviewsPage() {
