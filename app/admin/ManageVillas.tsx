@@ -8,21 +8,21 @@ import { slugify } from "@/lib/units";
 type Room = { label: string; size: string };
 type NearbyLocation = { name: string; distance: string };
 type Form = {
-  name: string; slug: string; status: VillaStatus; featured: boolean; order: number;
+  name: string; slug: string; status: VillaStatus; featured: boolean; order: number; unitsAvailable: string; frontRoad: string;
   tagline: string; description: string; facing: string; plotLength: string; plotWidth: string; plotGaj: string; showLandRegistration: boolean;
   floors: string; bedrooms: string; actualPrice: string; discountedPrice: string; offers: string; highlights: string; rooms: Room[]; nearbyLocations: NearbyLocation[]; location: string; mapUrl: string;
   videoUrl: string; pdfUrl: string; images: AdminImage[];
 };
 
 const EMPTY: Form = {
-  name: "", slug: "", status: "design", featured: false, order: 0, tagline: "", description: "", facing: "",
+  name: "", slug: "", status: "design", featured: false, order: 0, unitsAvailable: "", frontRoad: "", tagline: "", description: "", facing: "",
   plotLength: "", plotWidth: "", plotGaj: "", showLandRegistration: false, floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", rooms: [], nearbyLocations: [], location: "", mapUrl: "",
   videoUrl: "", pdfUrl: "", images: [],
 };
 
 function toForm(v: VillaJSON): Form {
   return {
-    name: v.name, slug: v.slug, status: v.status, featured: v.featured, order: v.order ?? 0, tagline: v.tagline, description: v.description,
+    name: v.name, slug: v.slug, status: v.status, featured: v.featured, order: v.order ?? 0, unitsAvailable: v.unitsAvailable ? String(v.unitsAvailable) : "", frontRoad: v.frontRoad ?? "", tagline: v.tagline, description: v.description,
     facing: v.facing, plotLength: v.plotLength ? String(v.plotLength) : "", plotWidth: v.plotWidth ? String(v.plotWidth) : "",
     plotGaj: v.plotGaj ? String(v.plotGaj) : "", floors: v.floors, bedrooms: v.bedrooms ? String(v.bedrooms) : "",
     actualPrice: v.actualPrice ? String(v.actualPrice) : "", discountedPrice: v.discountedPrice ? String(v.discountedPrice) : "", offers: (v.offers ?? []).join("\n"), showLandRegistration: Boolean(v.showLandRegistration),
@@ -82,6 +82,7 @@ export default function ManageVillas({ adminKey }: { adminKey: string }) {
       plotWidth: Number(f.plotWidth) || 0,
       plotGaj: Number(f.plotGaj) || 0,
       bedrooms: Number(f.bedrooms) || 0,
+      unitsAvailable: Number(f.unitsAvailable) || 0,
       actualPrice: Number(f.actualPrice) || 0,
       discountedPrice: Number(f.discountedPrice) || 0,
       offers: f.offers.split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
@@ -154,7 +155,7 @@ export default function ManageVillas({ adminKey }: { adminKey: string }) {
                 }}
               />
             </Field>
-            <Field label="Status">
+            <Field label="Category" hint="Where the villa is listed. “Sold Out” also puts the gold ribbon on its card.">
               <select className="input" value={editing.form.status} onChange={(e) => set("status", e.target.value as VillaStatus)}>
                 {VILLA_STATUSES.map((s) => (
                   <option key={s} value={s}>
@@ -168,7 +169,7 @@ export default function ManageVillas({ adminKey }: { adminKey: string }) {
                 <input className="input" type="number" value={editing.form.order} onChange={(e) => set("order", Number(e.target.value) || 0)} />
               </Field>
               <label className="flex items-end gap-2 pb-3 text-[0.92rem] font-medium">
-                <input type="checkbox" className="h-4 w-4 accent-[#96691f]" checked={editing.form.featured} onChange={(e) => set("featured", e.target.checked)} />
+                <input type="checkbox" className="h-4 w-4 accent-[#1d4ed8]" checked={editing.form.featured} onChange={(e) => set("featured", e.target.checked)} />
                 Featured on home
               </label>
             </div>
@@ -210,6 +211,12 @@ export default function ManageVillas({ adminKey }: { adminKey: string }) {
             <Field label="Bedrooms">
               <input className="input" type="number" min={0} value={editing.form.bedrooms} onChange={(e) => set("bedrooms", e.target.value)} />
             </Field>
+            <Field label="Units available" hint="Shown next to the name on the card, e.g. “4 units available”. Leave empty to show nothing.">
+              <input className="input" type="number" min={0} step={1} value={editing.form.unitsAvailable} onChange={(e) => set("unitsAvailable", e.target.value)} />
+            </Field>
+            <Field label="Front road" hint="Width of the road in front, e.g. 30 ft. Shown on the card under the tagline.">
+              <input className="input" value={editing.form.frontRoad} onChange={(e) => set("frontRoad", e.target.value)} placeholder="30 ft" />
+            </Field>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -224,7 +231,7 @@ export default function ManageVillas({ adminKey }: { adminKey: string }) {
             <textarea className="input resize-y" rows={3} value={editing.form.offers} onChange={(e) => set("offers", e.target.value)} />
           </Field>
           <label className="flex items-start gap-3 rounded-xl border border-line bg-cream/60 p-3 text-[0.92rem]">
-            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#96691f]" checked={editing.form.showLandRegistration} onChange={(e) => set("showLandRegistration", e.target.checked)} />
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#1d4ed8]" checked={editing.form.showLandRegistration} onChange={(e) => set("showLandRegistration", e.target.checked)} />
             <span><strong className="block">Show land registration statement for this villa</strong><span className="text-muted">Displays: “Registree of land end to end on our terms” on this villa's public page.</span></span>
           </label>
 

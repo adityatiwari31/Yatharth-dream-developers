@@ -1,40 +1,45 @@
 @import "tailwindcss";
 
-/* ── Design tokens ──────────────────────────────────────────────────────── */
+/* ── Design tokens ──────────────────────────────────────────────────────────
+   White and blue. The colour NAMES are kept from the earlier warm theme
+   (paper, cream, brass, pine) so every page keeps working; only the values
+   changed. Read them as: paper = page, cream = tinted section, brass = blue
+   accent, pine = deep blue band. */
 @theme {
-  /* Surfaces: light peach, warm and quiet */
-  --color-paper: #f6e6da;      /* page background */
-  --color-cream: #fcf4ee;      /* tinted sections */
-  --color-card: #fffbf8;       /* cards */
-  --color-line: #e8d1c1;       /* hairlines, borders */
-  --color-line-strong: #d8b9a4;
+  /* Surfaces */
+  --color-paper: #ffffff;      /* page background */
+  --color-cream: #f3f6fc;      /* tinted sections, fact boxes */
+  --color-card: #ffffff;       /* cards */
+  --color-line: #e0e7f1;       /* hairlines, borders */
+  --color-line-strong: #c2cee0;
 
   /* Ink */
-  --color-ink: #2b1d16;        /* headings, body */
-  --color-muted: #7a6356;      /* secondary text */
+  --color-ink: #10203f;        /* headings, body */
+  --color-muted: #56637c;      /* secondary text */
 
-  /* Brass accent, carried over from the brand */
-  --color-brass: #96691f;      /* text-safe brass */
-  --color-brass-light: #d9a95c; /* buttons */
-  --color-brass-pale: #f4e3c6;
+  /* Blue accent */
+  --color-brass: #1d4ed8;      /* links, prices, buttons: text-safe on white */
+  --color-brass-light: #a8c7ff; /* accents on deep blue, small chips */
+  --color-brass-pale: #e7efff; /* pale blue panels */
 
-  /* Deep green: footer and logo only (continuity with the old site) */
-  --color-pine: #214d3c;
-  --color-pine-deep: #1a3f31;
-  --color-on-pine: #f6efe8;
+  /* Deep blue: bands and footer */
+  --color-pine: #173b91;
+  --color-pine-deep: #0c2461;
+  --color-on-pine: #f2f6ff;
 
   --color-whatsapp: #25d366;
-  --color-danger: #b4432f;
-  --color-ok: #2f7d4f;
+  --color-danger: #c0392b;
+  --color-ok: #1f7a47;
+  --color-star: #f5a623;       /* rating stars */
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-hindi: var(--font-tiro), "Noto Sans Devanagari", sans-serif;
 
-  --shadow-warm: 0 12px 32px -12px rgba(43, 29, 22, 0.22), 0 2px 6px rgba(43, 29, 22, 0.06);
-  --shadow-soft: 0 1px 2px rgba(43, 29, 22, 0.05), 0 8px 24px -16px rgba(43, 29, 22, 0.18);
+  --shadow-warm: 0 14px 34px -14px rgba(16, 32, 63, 0.28), 0 2px 6px rgba(16, 32, 63, 0.06);
+  --shadow-soft: 0 1px 2px rgba(16, 32, 63, 0.05), 0 10px 26px -18px rgba(16, 32, 63, 0.22);
 
-  --radius-arch: 999px 999px 22px 22px;
+  --radius-arch: 22px;         /* picture frames (hero, founders) */
 }
 
 /* ── Base ───────────────────────────────────────────────────────────────── */
@@ -58,6 +63,7 @@
     @apply bg-paper text-ink font-sans antialiased;
     font-size: 15px;
     line-height: 1.65;
+    overflow-x: clip; /* nothing may push a phone screen sideways */
     /* room for the floating "Upcoming" bar on the home page (set by UpcomingBar) */
     padding-bottom: var(--notice-h, 0px);
     transition: padding-bottom 0.3s ease;
@@ -65,15 +71,14 @@
 
   h1, h2, h3, h4 {
     @apply font-display text-ink;
-    font-weight: 500;
-    line-height: 1.12;
-    letter-spacing: -0.015em;
-    font-variation-settings: "opsz" 72, "SOFT" 40;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
   }
 
-  h1 { @apply text-[2.4rem] sm:text-[3.1rem] lg:text-[3.7rem]; }
-  h2 { @apply text-[1.75rem] sm:text-[2.1rem] lg:text-[2.4rem]; }
-  h3 { @apply text-[1.2rem] sm:text-[1.3rem]; font-variation-settings: "opsz" 24, "SOFT" 40; }
+  h1 { @apply text-[2.2rem] sm:text-[2.9rem] lg:text-[3.4rem]; font-weight: 800; }
+  h2 { @apply text-[1.65rem] sm:text-[1.95rem] lg:text-[2.2rem]; }
+  h3 { @apply text-[1.12rem] sm:text-[1.2rem]; letter-spacing: -0.01em; }
 
   p { max-width: 64ch; }
 
@@ -99,7 +104,7 @@
 }
 
 @utility section-pad {
-  padding-block: clamp(48px, 7vw, 88px);
+  padding-block: clamp(44px, 6.5vw, 84px);
 }
 
 @utility arch {
@@ -113,12 +118,17 @@
 }
 
 @utility lead {
-  @apply text-[1.05rem] sm:text-[1.15rem] text-muted;
+  @apply text-[1.05rem] sm:text-[1.13rem] text-muted;
   line-height: 1.6;
 }
 
 @utility kicker {
-  @apply text-brass font-medium text-sm;
+  @apply text-brass font-semibold text-sm;
+}
+
+/* small rounded label above a heading */
+@utility pill {
+  @apply inline-block rounded-full bg-brass-pale px-3 py-1 text-[0.78rem] font-semibold text-brass;
 }
 
 @utility btn {
@@ -127,15 +137,22 @@
 }
 
 @utility btn-primary {
-  @apply bg-brass-light text-ink;
-  box-shadow: 0 8px 20px -10px rgba(150, 105, 31, 0.55);
+  @apply bg-brass text-white;
+  box-shadow: 0 10px 22px -12px rgba(29, 78, 216, 0.7);
 }
-.btn-primary:hover { filter: brightness(1.05); }
+.btn-primary:hover { filter: brightness(1.08); }
+
+/* white button, for the deep blue bands */
+@utility btn-light {
+  @apply bg-white text-brass;
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.5);
+}
+.btn-light:hover { filter: brightness(0.96); }
 
 @utility btn-outline {
-  @apply border border-ink/70 text-ink bg-transparent;
+  @apply border border-brass/60 text-brass bg-transparent;
 }
-.btn-outline:hover { @apply bg-ink text-cream; }
+.btn-outline:hover { @apply bg-brass text-white; }
 
 @utility btn-wa {
   @apply bg-whatsapp text-[#06301a];
@@ -149,7 +166,7 @@
 .btn-ghost-light:hover { @apply bg-on-pine/10; }
 
 @utility input {
-  @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/70;
+  @apply w-full rounded-xl border border-line-strong bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-muted/70;
 }
 .input:focus { @apply border-brass outline-none; box-shadow: 0 0 0 3px var(--color-brass-pale); }
 
@@ -166,13 +183,54 @@
   & p:last-child { @apply mb-0; }
 }
 
-/* jaali (lattice) band, drawn in CSS so it needs no image */
-.jaali {
-  height: 14px;
-  background-color: transparent;
-  background-image: radial-gradient(circle at 50% 100%, var(--color-brass-light) 0 3px, transparent 3.5px);
-  background-size: 28px 14px;
-  opacity: 0.55;
+/* "Sold out" ribbon across the top-right corner of a card picture (components/SoldRibbon.tsx).
+   It sits far enough from the corner to leave room for the heart button. */
+.sold-ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 150px;
+  height: 150px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sold-ribbon > span {
+  position: absolute;
+  top: 46px;
+  right: -50px;
+  width: 220px;
+  padding: 6px 0;
+  transform: rotate(45deg);
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #2b1d16;
+  background: linear-gradient(90deg, #a97a26 0%, #e2bb6f 24%, #f8ecc9 50%, #e2bb6f 76%, #a97a26 100%);
+  border-block: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 14px -6px rgba(16, 32, 63, 0.6);
+}
+
+/* The line that runs from right to left across the top of the home page (components/Ticker.tsx).
+   Two identical halves sit side by side; sliding by exactly one half makes the loop seamless. */
+.ticker { overflow: hidden; white-space: nowrap; }
+.ticker-track {
+  display: inline-flex;
+  min-width: 100%;
+  animation: ticker var(--ticker-time, 40s) linear infinite;
+  will-change: transform;
+}
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-half { display: inline-flex; flex: none; min-width: 100vw; justify-content: space-around; }
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .ticker-half + .ticker-half { display: none; }
 }
 
 /* hero entrance: the one page-load moment */
@@ -185,6 +243,19 @@
 .rise-3 { animation-delay: 0.2s; }
 .rise-4 { animation-delay: 0.3s; }
 
+/* Photos further down a page (the cards) wait until the page itself has finished loading, so they never
+   compete with the text and the first photo on a slow connection. components/AfterLoad.tsx then puts
+   "page-loaded" on <html> and they load as usual, a little ahead of the visitor's scrolling.
+   Their boxes have a fixed shape, so nothing moves. Browsers that do not know this rule ignore it. */
+html:not(.page-loaded) .later-photo { content-visibility: auto; }
+
+/* the opening popup fades in */
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.pop { animation: pop 0.25s ease-out both; }
+
 /* horizontal scroller without a visible scrollbar */
 .scroller { scrollbar-width: none; }
 .scroller::-webkit-scrollbar { display: none; }
@@ -195,7 +266,10 @@
 .stars { display: inline-flex; flex-direction: row-reverse; }
 .stars input:checked ~ label,
 .stars label:hover,
-.stars label:hover ~ label { color: var(--color-brass-light); }
+.stars label:hover ~ label,
+/* each star sits in its own wrapper, so light up the chosen star and every star below it */
+.stars span:has(input:checked) ~ span label,
+.stars span:hover ~ span label { color: var(--color-star); }
 .stars input:focus-visible + label { outline: 3px solid var(--color-brass-light); border-radius: 6px; }
 
 /* details/summary FAQ */

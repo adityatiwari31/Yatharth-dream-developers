@@ -1,5 +1,6 @@
 import { isHttpUrl, num, str, strList, bool } from "@/lib/validate";
 import { slugify } from "@/lib/units";
+import { VILLA_STATUSES } from "@/lib/villaTypes";
 
 function images(value: any) {
   return Array.isArray(value) ? value.map((i: any) => ({ url: str(i?.url, 600), publicId: str(i?.publicId, 300), alt: str(i?.alt, 300) }))
@@ -10,7 +11,7 @@ export function projectFromBody(body: any) {
     const name = str(c?.name, 100);
     const rooms = Array.isArray(c?.rooms) ? c.rooms.map((r: any) => ({ label: str(r?.label, 100), size: str(r?.size, 100) })).filter((r: any) => r.label && r.size).slice(0, 30) : [];
     return {
-      name, slug: slugify(str(c?.slug, 100) || name), description: str(c?.description, 3000),
+      name, slug: slugify(str(c?.slug, 100) || name), tagline: str(c?.tagline, 200), frontRoad: str(c?.frontRoad, 60), description: str(c?.description, 3000),
       plotLength: Math.max(0, num(c?.plotLength)), plotWidth: Math.max(0, num(c?.plotWidth)), plotGaj: Math.max(0, num(c?.plotGaj)),
       floors: str(c?.floors, 100), bedrooms: Math.max(0, Math.round(num(c?.bedrooms))),
       actualPrice: Math.max(0, num(c?.actualPrice)), discountedPrice: Math.max(0, num(c?.discountedPrice)),
@@ -34,5 +35,7 @@ export function projectFromBody(body: any) {
     tagline: str(body.tagline, 200), description: str(body.description, 6000), location: str(body.location, 200),
     mapUrl: isHttpUrl(str(body.mapUrl, 600)) ? str(body.mapUrl, 600) : "", images: images(body.images),
     categories, units, featured: bool(body.featured), order: num(body.order),
+    status: VILLA_STATUSES.includes(body.status) ? body.status : "ongoing",
+    soldOut: false, // clears the earlier tick; "Sold Out" is chosen as the status now
   };
 }

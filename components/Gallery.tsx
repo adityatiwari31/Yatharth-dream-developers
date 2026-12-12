@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, CloseIcon, PlayIcon } from "./Icons";
+import PhotoBackdrop from "./PhotoBackdrop";
+import cloudinaryLoader from "@/lib/cloudinaryLoader";
 
 type Img = { url: string; alt: string };
 
@@ -17,6 +19,10 @@ export default function Gallery({ images, name, videoUrl }: { images: Img[]; nam
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [showVideo, setShowVideo] = useState(false);
+  // For the enlarged view: the photo's own size and the screen's, so it can open fitted to the screen.
+  const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
+  const [screen, setScreen] = useState({ w: 0, h: 0 });
+  const bigRef = useRef<HTMLImageElement>(null);
 
   const count = images.length;
   const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
@@ -38,6 +44,19 @@ export default function Gallery({ images, name, videoUrl }: { images: Img[]; nam
 
   useEffect(() => setZoom(1), [index, open]);
 
+  // Enlarged view: follow the screen size, and read the photo's size (also when it was already downloaded).
+  useEffect(() => {
+    if (!open) return;
+    const measure = () => setScreen({ w: window.innerWidth, h: window.innerHeight });
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open]);
+  useEffect(() => {
+    const el = bigRef.current;
+    setNatural(open && el?.complete && el.naturalWidth ? { w: el.naturalWidth, h: el.naturalHeight } : null);
+  }, [open, index]);
+
   if (count === 0 && !videoUrl) {
     return <div className="card grid aspect-[4/3] place-items-center text-muted">Photos coming soon</div>;
   }
@@ -45,10 +64,16 @@ export default function Gallery({ images, name, videoUrl }: { images: Img[]; nam
   const current = images[index];
   const yt = videoUrl ? youTubeId(videoUrl) : null;
 
+  // The enlarged photo opens so that all of it fits on the screen (never wider than 1200 px); + and − change it from there.
+  const fitWidth = natural && screen.w ? Math.min(screen.w - 24, ((screen.h - 150) * natural.w) / natural.h, 1200) : 0;
+
   return (
-    <div>
+    // min-w-0: inside a grid this box may shrink to the screen; a long row of thumbnails then scrolls instead of widening the page
+    <div className="min-w-0">
       {/* Main picture or video */}
       <div className="card relative aspect-[4/3] overflow-hidden bg-cream">
+        {/* The photo is shown whole; a blurred copy of it fills the rest of the frame, so there are no plain bars at the sides */}
+        {current && !showVideo && <PhotoBackdrop key={current.url} src={current.url} />}
         {showVideo && videoUrl ? (
           yt ? (
             <iframe
@@ -63,14 +88,14 @@ export default function Gallery({ images, name, videoUrl }: { images: Img[]; nam
           )
         ) : current ? (
           <button type="button" className="absolute inset-0 block h-full w-full cursor-zoom-in" onClick={() => setOpen(true)} aria-label="Open full-size picture">
-            <Image src={current.url} alt={current.alt || name} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-contain" />
+            <Image src={current.url} alt={current.alt || name} fill priority fetchPriority="high" sizes="(max-width: 1023px) 70vw, (max-width: 1263px) 50vw, 610px" className="object-contain" />
           </button>
         ) : null}
         {count > 1 && !showVideo && (
           <>
             <NavButton side="left" onClick={() => go(index - 1)} />
             <NavButton side="right" onClick={() => go(index + 1)} />
-            <span className="absolute bottom-3 right-3 rounded-full bg-ink/70 px-2.5 py-1 text-[0.75rem] font-medium text-cream">
+            <span className="absolute bottom-3 right-3 rounded-full bg-ink/70 px-2.5 py-1 text-[0.75rem] font-medium text-white">
               {index + 1} / {count}
             </span>
           </>
@@ -101,7 +126,7 @@ export default function Gallery({ images, name, videoUrl }: { images: Img[]; nam
             <button
               type="button"
               onClick={() => setShowVideo(true)}
-              className={`relative grid h-18 w-24 flex-none place-items-center overflow-hidden rounded-lg border-2 bg-ink text-cream ${
+              className={`relative grid h-18 w-24 flex-none place-items-center overflow-hidden rounded-lg border-2 bg-ink text-white ${
                 showVideo ? "border-brass" : "border-transparent hover:border-line-strong"
               }`}
               aria-label="Play walkthrough video"
@@ -115,7 +140,7 @@ export default function Gallery({ images, name, videoUrl }: { images: Img[]; nam
 
       {/* Full-screen viewer */}
       {open && current && (
-        <div className="fixed inset-0 z-[90] overflow-auto bg-[#0f0a08]/95" role="dialog" aria-modal="true" aria-label="Enlarged picture">
+        <div className="fixed inset-0 z-[90] overflow-auto bg-[#060d1f]/95" role="dialog" aria-modal="true" aria-label="Enlarged picture">
           <div className="fixed right-3 top-3 z-[91] flex gap-2">
             <button type="button" onClick={() => setZoom((z) => Math.max(0.5, z / 1.3))} className="btn btn-primary !min-h-11 !px-4" aria-label="Zoom out">
               −
@@ -133,17 +158,25 @@ export default function Gallery({ images, name, videoUrl }: { images: Img[]; nam
               <NavButton side="right" onClick={() => go(index + 1)} fixed />
             </>
           )}
-          <div className="flex min-h-full items-start justify-center px-3 pb-16 pt-20">
-            {/* Plain img here so the zoom can grow past the viewport and scroll */}
+          <div className="flex min-h-full px-3 pb-16 pt-20">
+            {/* Plain img here so the zoom can grow past the screen and scroll. Auto margins centre it while it is
+                smaller than the screen and let every part be reached once it is larger. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={current.url}
+              key={current.url}
+              ref={bigRef}
+              src={cloudinaryLoader({ src: current.url, width: 1920 })}
               alt={current.alt || name}
-              style={{ width: `min(${Math.round(100 * zoom)}vw, ${Math.round(1200 * zoom)}px)`, maxWidth: "none" }}
-              className="rounded-md bg-white"
+              onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
+              style={
+                fitWidth
+                  ? { width: Math.round(fitWidth * zoom), maxWidth: "none" }
+                  : { maxWidth: "calc(100vw - 24px)", maxHeight: "calc(100dvh - 150px)" }
+              }
+              className="m-auto rounded-md bg-white"
             />
           </div>
-          <p className="fixed bottom-3 left-0 right-0 px-4 text-center text-[0.9rem] text-cream/90" style={{ textShadow: "0 1px 3px #000" }}>
+          <p className="fixed bottom-3 left-0 right-0 px-4 text-center text-[0.9rem] text-white/90" style={{ textShadow: "0 1px 3px #000" }}>
             {current.alt || name}
             {count > 1 ? ` (${index + 1} of ${count})` : ""}
           </p>
@@ -161,7 +194,7 @@ function NavButton({ side, onClick, fixed = false }: { side: "left" | "right"; o
       aria-label={side === "left" ? "Previous picture" : "Next picture"}
       className={`${fixed ? "fixed z-[91]" : "absolute"} top-1/2 -translate-y-1/2 ${
         side === "left" ? "left-3" : "right-3"
-      } grid h-11 w-11 place-items-center rounded-full bg-brass-light text-ink shadow-warm hover:brightness-105`}
+      } grid h-11 w-11 place-items-center rounded-full bg-white/95 text-ink shadow-warm ring-1 ring-line transition hover:text-brass`}
     >
       {side === "left" ? <ChevronLeft /> : <ChevronRight />}
     </button>

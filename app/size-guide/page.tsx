@@ -4,6 +4,7 @@ import SizeTools from "./SizeTools";
 export const metadata: Metadata = {
   title: "Size guide: gaj, square feet and metres",
   description: "Free calculators to turn your plot size into gaj, square feet and square metres, plus plain answers about plot, built-up and carpet area.",
+  alternates: { canonical: "/size-guide" },
 };
 
 const FACTS = [

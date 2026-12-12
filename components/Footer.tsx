@@ -1,16 +1,14 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import { FacebookIcon, InstagramIcon, LinkedInIcon, WhatsAppIcon, YouTubeIcon } from "./Icons";
-import { BRAND_LEGAL_NAME, COMPANY, FACEBOOK_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LINKEDIN_URL, WA_GENERAL, WHATSAPP_DISPLAY, YOUTUBE_URL } from "@/lib/config";
+import { BRAND_ALSO_KNOWN_AS, BRAND_LEGAL_NAME, BRAND_TAGLINE_HI, COMPANY, FACEBOOK_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LINKEDIN_URL, WA_GENERAL, WHATSAPP_DISPLAY, YOUTUBE_URL } from "@/lib/config";
 
 const LINKS = [
   { href: "/", label: "Home" },
   { href: "/villas", label: "Villas" },
-  { href: "/how-to-buy", label: "How to buy" },
   { href: "/size-guide", label: "Size guide" },
   { href: "/location", label: "Location" },
   { href: "/about", label: "About" },
-  { href: "/about#vastu", label: "Vastu" },
   { href: "/reviews", label: "Reviews" },
   { href: "/contact", label: "Contact" },
   { href: "/saved", label: "Saved villas" },
@@ -19,12 +17,11 @@ const LINKS = [
 export default function Footer() {
   return (
     <footer className="mt-auto bg-pine-deep text-on-pine/85">
-      <div className="jaali" aria-hidden="true" />
       <div className="wrap grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_.8fr_1.1fr_1.1fr]">
         <div>
           <Logo tone="light" />
           <p className="mt-4 max-w-xs text-[0.95rem]">Villas made for your plot, in Jaipur. Registered. Planned. Built.</p>
-          <p className="mt-2 font-hindi text-[1.05rem] text-brass-light">अपना प्लॉट, अपना विला, अपना सपना</p>
+          <p className="mt-2 font-hindi text-[1.05rem] text-brass-light">{BRAND_TAGLINE_HI}</p>
           <div className="mt-5 flex gap-3">
             <SocialLink href={WA_GENERAL} label="WhatsApp">
               <WhatsAppIcon />
@@ -39,7 +36,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-3 font-sans text-sm font-semibold text-brass-light">Explore</h4>
+          <h2 className="mb-3 font-sans text-sm font-semibold text-brass-light">Explore</h2>
           <ul className="grid gap-2">
             {LINKS.map((l) => (
               <li key={l.href}>
@@ -52,7 +49,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-3 font-sans text-sm font-semibold text-brass-light">Contact</h4>
+          <h2 className="mb-3 font-sans text-sm font-semibold text-brass-light">Contact</h2>
           <p className="mb-2">
             WhatsApp:{" "}
             <a href={WA_GENERAL} target="_blank" rel="noopener" className="hover:text-brass-light">
@@ -69,7 +66,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-3 font-sans text-sm font-semibold text-brass-light">Company</h4>
+          <h2 className="mb-3 font-sans text-sm font-semibold text-brass-light">Company</h2>
           <p className="mb-2">{BRAND_LEGAL_NAME}</p>
           <p className="mb-2">CIN: {COMPANY.cin}</p>
           <p className="text-[0.92rem]">
@@ -78,7 +75,8 @@ export default function Footer() {
         </div>
       </div>
       <div className="wrap border-t border-on-pine/15 py-5 text-[0.84rem] text-on-pine/70">
-        © {new Date().getFullYear()} {BRAND_LEGAL_NAME}. All rights reserved. Drawings show the design; sizes and details can change when a villa is built.
+        © {new Date().getFullYear()} {BRAND_LEGAL_NAME} (also written {BRAND_ALSO_KNOWN_AS[0]}). All rights reserved. Drawings show the design; sizes and details can
+        change when a villa is built.
       </div>
     </footer>
   );

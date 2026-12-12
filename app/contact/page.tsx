@@ -6,6 +6,7 @@ import { BRAND_LEGAL_NAME, COMPANY, FACEBOOK_URL, INSTAGRAM_HANDLE, INSTAGRAM_UR
 export const metadata: Metadata = {
   title: "Contact",
   description: "Register your interest in a villa at Jaipur Vatika. Message us on WhatsApp or Instagram, or leave your number and we call you back.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

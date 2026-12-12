@@ -54,7 +54,7 @@ export default function ImageUploader({ images, onChange, adminKey }: { images: 
           <input ref={inputRef} type="file" accept="image/*" multiple className="sr-only" disabled={!!busy} onChange={(e) => uploadFiles(e.target.files)} />
         </label>
         <span className="text-[0.85rem] text-muted" aria-live="polite">
-          {busy || `${images.length} photo${images.length === 1 ? "" : "s"}. The first one is the cover.`}
+          {busy || `${images.length} photo${images.length === 1 ? "" : "s"}. Add as many as you need; the first one is the cover.`}
         </span>
       </div>
       {busy && (
@@ -138,12 +138,14 @@ export function PhotoUploader({
   adminKey,
   folder,
   shape = "arch",
+  hint = "A clear head-and-shoulders photo works best.",
 }: {
   value: { url: string; publicId: string };
   onChange: (v: { url: string; publicId: string }) => void;
   adminKey: string;
   folder: string;
   shape?: "arch" | "square";
+  hint?: string;
 }) {
   const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -180,7 +182,7 @@ export function PhotoUploader({
             Remove photo
           </button>
         )}
-        <p className="text-[0.78rem] text-muted">A clear head-and-shoulders photo works best. It is shown inside an arch.</p>
+        <p className="text-[0.78rem] text-muted">{hint}</p>
         {error && <span className="text-[0.8rem] text-danger">{error}</span>}
       </div>
     </div>
