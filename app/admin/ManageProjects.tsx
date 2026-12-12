@@ -4,19 +4,20 @@ import { useEffect, useState } from "react";
 import ImageUploader, { type AdminImage } from "./ImageUploader";
 import type { ProjectJSON } from "@/lib/projectTypes";
 import { slugify } from "@/lib/units";
+import { STATUS_LABEL, VILLA_STATUSES, type VillaStatus } from "@/lib/villaTypes";
 
 type CategoryForm = {
-  slug: string; name: string; description: string; plotLength: string; plotWidth: string; plotGaj: string;
+  slug: string; name: string; tagline: string; frontRoad: string; description: string; plotLength: string; plotWidth: string; plotGaj: string;
   floors: string; bedrooms: string; actualPrice: string; discountedPrice: string; offers: string; highlights: string;
   images: AdminImage[]; videoUrl: string; pdfUrl: string;
 };
 type UnitForm = { unitNumber: string; categorySlug: string; status: "available" | "reserved" | "sold"; note: string };
-type Form = { name: string; slug: string; tagline: string; description: string; location: string; mapUrl: string; featured: boolean; order: string; images: AdminImage[]; categories: CategoryForm[]; units: UnitForm[] };
-const emptyCategory = (n: number): CategoryForm => ({ slug: `category-${String.fromCharCode(96 + n)}`, name: `Category ${String.fromCharCode(64 + n)}`, description: "", plotLength: "", plotWidth: "", plotGaj: "", floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", images: [], videoUrl: "", pdfUrl: "" });
+type Form = { name: string; slug: string; tagline: string; description: string; location: string; mapUrl: string; featured: boolean; status: VillaStatus; order: string; images: AdminImage[]; categories: CategoryForm[]; units: UnitForm[] };
+const emptyCategory = (n: number): CategoryForm => ({ slug: `category-${String.fromCharCode(96 + n)}`, name: `Category ${String.fromCharCode(64 + n)}`, tagline: "", frontRoad: "", description: "", plotLength: "", plotWidth: "", plotGaj: "", floors: "", bedrooms: "", actualPrice: "", discountedPrice: "", offers: "", highlights: "", images: [], videoUrl: "", pdfUrl: "" });
 function nextCategory(categories: CategoryForm[]) { let n = 1; while (categories.some((c) => c.slug === `category-${String.fromCharCode(96 + n)}`)) n += 1; return emptyCategory(n); }
-const EMPTY: Form = { name: "", slug: "", tagline: "", description: "", location: "", mapUrl: "", featured: false, order: "0", images: [], categories: [emptyCategory(1), emptyCategory(2), emptyCategory(3), emptyCategory(4)], units: [] };
+const EMPTY: Form = { name: "", slug: "", tagline: "", description: "", location: "", mapUrl: "", featured: false, status: "ongoing", order: "0", images: [], categories: [emptyCategory(1), emptyCategory(2), emptyCategory(3), emptyCategory(4)], units: [] };
 function toForm(p: ProjectJSON): Form {
-  return { name: p.name, slug: p.slug, tagline: p.tagline, description: p.description, location: p.location, mapUrl: p.mapUrl, featured: p.featured, order: String(p.order),
+  return { name: p.name, slug: p.slug, tagline: p.tagline, description: p.description, location: p.location, mapUrl: p.mapUrl, featured: p.featured, status: p.status, order: String(p.order),
     images: p.images.map((i) => ({ ...i })),
     categories: p.categories.map((c) => ({ ...c, plotLength: String(c.plotLength || ""), plotWidth: String(c.plotWidth || ""), plotGaj: String(c.plotGaj || ""), bedrooms: String(c.bedrooms || ""), actualPrice: String(c.actualPrice || ""), discountedPrice: String(c.discountedPrice || ""), offers: c.offers.join("\n"), highlights: c.highlights.join("\n") })),
     units: p.units.map((u) => ({ ...u })) };
@@ -29,7 +30,8 @@ export default function ManageProjects({ adminKey }: { adminKey: string }) {
   async function load() { const r = await fetch("/api/projects", { cache: "no-store" }); if (r.ok) setProjects((await r.json()).projects ?? []); else setMessage("Could not load projects."); }
   useEffect(() => { load(); }, []);
   function update<K extends keyof Form>(key: K, value: Form[K]) { setEditing((e) => e ? { ...e, form: { ...e.form, [key]: value } } : e); }
-  function updateCategory(i: number, patch: Partial<CategoryForm>) { if (!editing) return; update("categories", editing.form.categories.map((c, k) => k === i ? { ...c, ...patch } : c)); }
+  // Works from the latest form every time, so a photo that finishes uploading in one category never undoes a photo or a change made meanwhile in another.
+  function updateCategory(i: number, patch: Partial<CategoryForm>) { setEditing((e) => e ? { ...e, form: { ...e.form, categories: e.form.categories.map((c, k) => k === i ? { ...c, ...patch } : c) } } : e); }
   function updateUnit(i: number, patch: Partial<UnitForm>) { if (!editing) return; update("units", editing.form.units.map((u, k) => k === i ? { ...u, ...patch } : u)); }
   function startNew() { setEditing({ id: null, form: { ...EMPTY, order: String(projects.length + 1) } }); setMessage(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function startEdit(p: ProjectJSON) { setEditing({ id: p._id, form: toForm(p) }); setMessage(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
@@ -66,9 +68,10 @@ export default function ManageProjects({ adminKey }: { adminKey: string }) {
         <Field label="Location"><input className="input" value={editing.form.location} onChange={(e) => update("location", e.target.value)}/></Field>
         <Field label="Google Maps link"><input className="input" value={editing.form.mapUrl} onChange={(e) => update("mapUrl", e.target.value)}/></Field>
         <Field label="Display order"><input className="input" type="number" value={editing.form.order} onChange={(e) => update("order", e.target.value)}/></Field>
+        <Field label="Category (where it is listed on the Villas page; “Sold Out” also puts the gold ribbon on it)"><select className="input" value={editing.form.status} onChange={(e) => update("status", e.target.value as VillaStatus)}>{VILLA_STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}</select></Field>
       </div>
       <Field label="Project description"><textarea className="input mt-1 resize-y" rows={3} value={editing.form.description} onChange={(e) => update("description", e.target.value)}/></Field>
-      <div className="mt-4"><Field label="Project photos"><ImageUploader images={editing.form.images} onChange={(images) => update("images", images)} adminKey={adminKey}/></Field></div>
+      <div className="mt-4"><Group label="Project photos"><ImageUploader images={editing.form.images} onChange={(images) => update("images", images)} adminKey={adminKey}/></Group></div>
       <label className="mt-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={editing.form.featured} onChange={(e) => update("featured", e.target.checked)}/> Feature this project</label>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3"><div><h3 className="!text-lg">Villa categories</h3><p className="text-xs text-muted">Each category owns one common price, layout, feature list and photos.</p></div><button type="button" className="btn btn-outline !min-h-9 !px-3 !py-1.5 text-sm" onClick={() => update("categories", [...editing.form.categories, nextCategory(editing.form.categories)])}>+ Add category</button></div>
@@ -77,6 +80,8 @@ export default function ManageProjects({ adminKey }: { adminKey: string }) {
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="Category name"><input className="input" value={c.name} onChange={(e) => updateCategory(i, { name: e.target.value })}/></Field>
           <Field label="Category ID (managed automatically)"><input className="input" value={c.slug} readOnly/></Field>
+          <Field label="One-line tagline (shown on the card)"><input className="input" value={c.tagline} onChange={(e) => updateCategory(i, { tagline: e.target.value })}/></Field>
+          <Field label="Front road (width of the road in front, e.g. 30 ft)"><input className="input" value={c.frontRoad} onChange={(e) => updateCategory(i, { frontRoad: e.target.value })} placeholder="30 ft"/></Field>
           <Field label="Plot length (ft)"><input className="input" type="number" value={c.plotLength} onChange={(e) => updateCategory(i, { plotLength: e.target.value })}/></Field>
           <Field label="Plot width (ft)"><input className="input" type="number" value={c.plotWidth} onChange={(e) => updateCategory(i, { plotWidth: e.target.value })}/></Field>
           <Field label="Plot area (gaj)"><input className="input" type="number" value={c.plotGaj} onChange={(e) => updateCategory(i, { plotGaj: e.target.value })}/></Field>
@@ -89,7 +94,7 @@ export default function ManageProjects({ adminKey }: { adminKey: string }) {
         </div>
         <Field label="Category description"><textarea className="input mt-1 resize-y" rows={2} value={c.description} onChange={(e) => updateCategory(i, { description: e.target.value })}/></Field>
         <div className="mt-3 grid gap-3 sm:grid-cols-2"><Field label="Features (one per line)"><textarea className="input resize-y" rows={3} value={c.highlights} onChange={(e) => updateCategory(i, { highlights: e.target.value })}/></Field><Field label="Offers (one per line)"><textarea className="input resize-y" rows={3} value={c.offers} onChange={(e) => updateCategory(i, { offers: e.target.value })}/></Field></div>
-        <div className="mt-3"><Field label="Category photos"><ImageUploader images={c.images} onChange={(images) => updateCategory(i, { images })} adminKey={adminKey}/></Field></div>
+        <div className="mt-3"><Group label="Category photos"><ImageUploader images={c.images} onChange={(images) => updateCategory(i, { images })} adminKey={adminKey}/></Group></div>
         <p className="mt-2 text-xs text-muted">This category's price and features are shared by all units assigned to it.</p>
       </div>)}
 
@@ -105,9 +110,11 @@ export default function ManageProjects({ adminKey }: { adminKey: string }) {
       <div className="mt-7 flex flex-wrap gap-3"><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? "Saving…" : "Save project"}</button><button className="btn btn-outline" type="button" onClick={() => setEditing(null)}>Cancel</button></div>
     </form>}
 
-    <ul className="mt-6 grid gap-3">{projects.map((p) => <li key={p._id} className="card flex flex-wrap items-center justify-between gap-4 p-4"><div><strong>{p.name}</strong><p className="mt-1 text-sm text-muted">{p.categories.length} categories · {p.units.length} villa units · {p.units.filter((u) => u.status === "available").length} available</p><div className="mt-2 flex flex-wrap gap-2">{p.categories.map((c) => <span key={c.slug} className="rounded-full bg-cream px-2.5 py-1 text-xs">{c.name}: {p.units.filter((u) => u.categorySlug === c.slug).length}</span>)}</div></div><div className="flex gap-3 text-sm font-semibold"><a href={`/projects/${p.slug}`} target="_blank" rel="noopener noreferrer" className="text-ink">View</a><button type="button" className="text-brass" onClick={() => startEdit(p)}>Edit</button><button type="button" className="text-danger" onClick={() => remove(p)}>Delete</button></div></li>)}</ul>
+    <ul className="mt-6 grid gap-3">{projects.map((p) => <li key={p._id} className="card flex flex-wrap items-center justify-between gap-4 p-4"><div><strong>{p.name}</strong><p className="mt-1 text-sm text-muted">{STATUS_LABEL[p.status]} · {p.categories.length} categories · {p.units.length} villa units · {p.units.filter((u) => u.status === "available").length} available</p><div className="mt-2 flex flex-wrap gap-2">{p.categories.map((c) => <span key={c.slug} className="rounded-full bg-cream px-2.5 py-1 text-xs">{c.name}: {p.units.filter((u) => u.categorySlug === c.slug).length}</span>)}</div></div><div className="flex gap-3 text-sm font-semibold"><a href={`/projects/${p.slug}`} target="_blank" rel="noopener noreferrer" className="text-ink">View</a><button type="button" className="text-brass" onClick={() => startEdit(p)}>Edit</button><button type="button" className="text-danger" onClick={() => remove(p)}>Delete</button></div></li>)}</ul>
     {!projects.length && !editing && <p className="mt-5 text-sm text-muted">No projects yet. Add Krishna Vatika here. Four category forms are ready; add the individual villa numbers and assign each to its category.</p>}
   </section>;
 }
 function fval(v: string) { return v; }
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <label className="block"><span className="label">{label}</span>{children}</label>; }
+// For the photo uploaders. Not a <label>: a label around the uploader opens the file chooser on any click inside it, even on a photo.
+function Group({ label, children }: { label: string; children: React.ReactNode }) { return <div><span className="label">{label}</span>{children}</div>; }

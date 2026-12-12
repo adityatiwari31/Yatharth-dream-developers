@@ -7,14 +7,18 @@ import ManageEnquiries from "./ManageEnquiries";
 import ManageNotices from "./ManageNotices";
 import ManageFounders from "./ManageFounders";
 import ManageProjects from "./ManageProjects";
+import ManageHome from "./ManageHome";
+import ManageAbout from "./ManageAbout";
 
 const TABS = [
   { id: "villas", label: "Villas" },
   { id: "projects", label: "Projects & categories" },
+  { id: "home", label: "Home page" },
   { id: "notices", label: "Upcoming bar" },
   { id: "reviews", label: "Reviews" },
   { id: "enquiries", label: "Enquiries" },
   { id: "founders", label: "Founders" },
+  { id: "about", label: "About text" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -120,6 +124,8 @@ export default function AdminPage() {
         {tab === "enquiries" && <ManageEnquiries adminKey={adminKey} />}
         {tab === "notices" && <ManageNotices adminKey={adminKey} />}
         {tab === "founders" && <ManageFounders adminKey={adminKey} />}
+        {tab === "home" && <ManageHome adminKey={adminKey} />}
+        {tab === "about" && <ManageAbout adminKey={adminKey} />}
       </div>
     </div>
   );

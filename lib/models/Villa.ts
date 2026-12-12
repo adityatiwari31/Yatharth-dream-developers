@@ -3,7 +3,7 @@ import mongoose, { Schema, type InferSchemaType, type Model } from "mongoose";
 // A "villa" is any listing: a ready design, an upcoming society, an ongoing build
 // or a completed home. Multiple photos per villa, plus an optional video and PDF.
 
-import { VILLA_STATUSES, type VillaJSON } from "@/lib/villaTypes";
+import { LEGACY_STATUSES, VILLA_STATUSES, toStatus, type VillaJSON } from "@/lib/villaTypes";
 export { VILLA_STATUSES, STATUS_LABEL } from "@/lib/villaTypes";
 export type { VillaStatus, VillaJSON } from "@/lib/villaTypes";
 
@@ -36,7 +36,7 @@ const VillaSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
-    status: { type: String, enum: VILLA_STATUSES, default: "design", index: true },
+    status: { type: String, enum: [...VILLA_STATUSES, ...LEGACY_STATUSES], default: "design", index: true },
     tagline: { type: String, default: "" },
     description: { type: String, default: "" },
     facing: { type: String, default: "" },
@@ -45,6 +45,8 @@ const VillaSchema = new Schema(
     plotGaj: { type: Number, default: 0 }, // optional override, else computed from length × width
     floors: { type: String, default: "" },
     bedrooms: { type: Number, default: 0 },
+    unitsAvailable: { type: Number, default: 0, min: 0 }, // shown next to the name on the card
+    frontRoad: { type: String, default: "" }, // width of the road in front, e.g. "30 ft"
     actualPrice: { type: Number, default: 0, min: 0 },
     discountedPrice: { type: Number, default: 0, min: 0 },
     offers: { type: [String], default: [] },
@@ -58,6 +60,7 @@ const VillaSchema = new Schema(
     videoUrl: { type: String, default: "" },
     pdfUrl: { type: String, default: "" },
     featured: { type: Boolean, default: false },
+    soldOut: { type: Boolean, default: false }, // no longer set: "Sold Out" is a category now. Kept so an earlier tick can be read once and cleared.
     order: { type: Number, default: 0 },
   },
   { timestamps: true },
@@ -70,7 +73,7 @@ export function toVillaJSON(doc: any): VillaJSON {
     _id: String(doc._id),
     name: doc.name ?? "",
     slug: doc.slug ?? "",
-    status: doc.status ?? "design",
+    status: toStatus(doc.status, doc.soldOut),
     tagline: doc.tagline ?? "",
     description: doc.description ?? "",
     facing: doc.facing ?? "",
@@ -79,6 +82,8 @@ export function toVillaJSON(doc: any): VillaJSON {
     plotGaj: doc.plotGaj ?? 0,
     floors: doc.floors ?? "",
     bedrooms: doc.bedrooms ?? 0,
+    unitsAvailable: doc.unitsAvailable ?? 0,
+    frontRoad: doc.frontRoad ?? "",
     actualPrice: doc.actualPrice ?? 0,
     discountedPrice: doc.discountedPrice ?? 0,
     offers: doc.offers ?? [],

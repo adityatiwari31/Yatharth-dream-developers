@@ -4,12 +4,14 @@ import StatusBadge from "@/components/StatusBadge";
 import { getVillas } from "@/lib/data";
 import { AMENITIES, AREA_DIRECTIONS_URL, AREA_MAPS_URL, DISTANCES, NEARBY_PROJECTS } from "@/lib/config";
 import Link from "next/link";
+import DistanceMap from "@/components/DistanceMap";
 
 export const revalidate = 60; // cached, refreshed within a minute (and instantly after admin changes)
 
 export const metadata: Metadata = {
   title: "Location and amenities",
   description: "Where our villas are: Vatika and Khedi Gokulpura on the Tonk Road side of Jaipur, near the Ring Road. Distances, schools, hospitals, markets and nearby developments.",
+  alternates: { canonical: "/location" },
 };
 
 export default async function LocationPage() {
@@ -27,7 +29,7 @@ export default async function LocationPage() {
         </div>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.05fr_.95fr]">
-          <DistanceMap />
+          <DistanceMap places={DISTANCES.map((d) => ({ name: d.short ?? d.place, km: d.km, angle: d.angle }))} />
           <div>
             <h2 className="!text-[1.5rem]">Distances from Vatika</h2>
             <dl className="mt-3 divide-y divide-line">
@@ -114,56 +116,5 @@ export default async function LocationPage() {
         </div>
       </section>
     </>
-  );
-}
-
-/** Radial distance map: rings at 5/10/15/20 km, each place at its angle. Drawn with CSS positions, no map tiles needed. */
-function DistanceMap() {
-  const R = 40; // percent radius for 20 km
-  const toXY = (km: number, angle: number) => {
-    const r = (Math.sqrt(km / 20) * R); // square-root scale keeps near places readable
-    const rad = (angle * Math.PI) / 180;
-    return { x: 50 + r * Math.sin(rad), y: 50 - r * Math.cos(rad) };
-  };
-  const rings = [5, 10, 15, 20];
-  return (
-    <figure className="m-0">
-      <div className="card relative mx-auto aspect-square w-full max-w-[560px] overflow-hidden rounded-3xl bg-[radial-gradient(circle_at_50%_50%,rgba(217,169,92,.18),transparent_70%)]" role="img" aria-label="Distance map from Vatika to popular places">
-        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
-          <g fill="none" stroke="#96691f" strokeOpacity=".45" strokeWidth=".35" strokeDasharray="1.4 1.4">
-            {rings.map((km) => (
-              <circle key={km} cx="50" cy="50" r={Math.sqrt(km / 20) * R} />
-            ))}
-          </g>
-          <g stroke="#96691f" strokeOpacity=".4" strokeWidth=".3">
-            {DISTANCES.map((d) => {
-              const p = toXY(d.km, d.angle);
-              return <line key={d.place} x1="50" y1="50" x2={p.x} y2={p.y} />;
-            })}
-          </g>
-        </svg>
-        {rings.map((km) => (
-          <span key={km} className="absolute -translate-x-1/2 -translate-y-1/2 rounded bg-card px-1 text-[0.65rem] text-muted" style={{ left: "50%", top: `${50 + Math.sqrt(km / 20) * R}%` }}>
-            {km} km
-          </span>
-        ))}
-        {DISTANCES.map((d) => {
-          const p = toXY(d.km, d.angle);
-          const left = p.x < 50;
-          return (
-            <span key={d.place} className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
-              <b className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-[0.7rem] font-semibold leading-tight text-ink sm:text-[0.78rem] ${left ? "right-4 text-right" : "left-4"}`}>
-                {d.short ?? d.place}
-                <i className="block font-medium not-italic text-brass">{d.km} km</i>
-              </b>
-            </span>
-          );
-        })}
-        <span className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brass-light ring-[6px] ring-brass-light/30">
-          <b className="absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap text-[0.75rem] font-bold text-ink">Our villas</b>
-        </span>
-      </div>
-      <figcaption className="mt-2 text-center text-[0.85rem] text-muted">Distance map. Not to scale, and directions are not exact.</figcaption>
-    </figure>
   );
 }

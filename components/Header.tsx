@@ -12,7 +12,6 @@ import { getSaved, SAVED_EVENT } from "@/lib/saved";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/villas", label: "Villas" },
-  { href: "/how-to-buy", label: "How to buy" },
   { href: "/location", label: "Location" },
   { href: "/about", label: "About" },
   { href: "/reviews", label: "Reviews" },
@@ -46,8 +45,10 @@ export default function Header() {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
 
+  // The bar is plain white on phones and tablets: a see-through, blurred bar has to be redrawn on every scroll
+  // step, which makes cheaper phones stutter. Larger screens keep the frosted look.
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper lg:bg-paper/95 lg:backdrop-blur lg:supports-[backdrop-filter]:bg-paper/85">
       <div className="wrap flex h-16 items-center justify-between gap-1.5 sm:h-[72px] xl:gap-2">
         <Logo />
 
@@ -56,7 +57,7 @@ export default function Header() {
             <Link
               key={n.href}
               href={n.href}
-              className={`whitespace-nowrap rounded-full px-2 py-2 text-[0.8rem] font-medium no-underline transition hover:bg-cream 2xl:px-2.5 2xl:text-[0.86rem] ${
+              className={`whitespace-nowrap rounded-full px-3 py-2 text-[0.88rem] font-semibold no-underline transition hover:bg-cream ${
                 isActive(n.href) ? "text-brass" : "text-ink"
               }`}
               aria-current={isActive(n.href) ? "page" : undefined}
@@ -67,7 +68,7 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1">
-          <div className="flex items-center gap-0.5" aria-label="Social media">
+          <div className="hidden items-center gap-0.5 sm:flex" aria-label="Social media">
             <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-card text-ink transition hover:border-brass hover:text-brass"><FacebookIcon className="h-4 w-4" /></a>
             <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-card text-ink transition hover:border-brass hover:text-brass"><InstagramIcon className="h-4 w-4" /></a>
             <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube" className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line bg-card text-ink transition hover:border-brass hover:text-brass"><YouTubeIcon className="h-4 w-4" /></a>
@@ -108,13 +109,13 @@ export default function Header() {
         className={`xl:hidden ${open ? "block" : "hidden"} absolute inset-x-0 top-full border-b border-line bg-paper shadow-warm`}
       >
         <nav className="wrap flex flex-col py-2" aria-label="Main">
-          {[...NAV, { href: "/about#vastu", label: "Vastu" }, { href: "/size-guide", label: "Size guide" }, { href: "/saved", label: "Saved villas" }].map((n) => (
+          {[...NAV, { href: "/size-guide", label: "Size guide" }, { href: "/saved", label: "Saved villas" }].map((n) => (
             <Link
               key={n.href}
               href={n.href}
               onClick={() => setOpen(false)}
               className={`border-b border-line/70 py-3.5 text-[1.02rem] font-medium no-underline last:border-0 ${
-                n.href.includes("#") ? "text-ink" : isActive(n.href) ? "text-brass" : "text-ink"
+                isActive(n.href) ? "text-brass" : "text-ink"
               }`}
             >
               {n.label}
@@ -123,6 +124,17 @@ export default function Header() {
           <a href={WA_GENERAL} target="_blank" rel="noopener" className="btn btn-wa my-3">
             <WhatsAppIcon className="h-4 w-4" /> Message us on WhatsApp
           </a>
+          <div className="mb-3 flex justify-center gap-3 sm:hidden">
+            {[
+              { href: FACEBOOK_URL, label: "Facebook", icon: <FacebookIcon className="h-5 w-5" /> },
+              { href: INSTAGRAM_URL, label: "Instagram", icon: <InstagramIcon className="h-5 w-5" /> },
+              { href: YOUTUBE_URL, label: "YouTube", icon: <YouTubeIcon className="h-5 w-5" /> },
+            ].map((s) => (
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-card text-ink">
+                {s.icon}
+              </a>
+            ))}
+          </div>
         </nav>
       </div>
     </header>
