@@ -6,7 +6,7 @@ export const revalidate = 60; // cached, refreshed within a minute (and instantl
 
 export const metadata: Metadata = {
   title: "Villas for sale in Vatika, Jaipur",
-  description: "Every villa and residential project by Yatharth Dream Devlopers in Vatika, Jaipur: ready to sale, under construction and sold out, with photos, floor plans, prices and offers.",
+  description: "Browse villas for sale in Vatika, Jaipur. Compare residential projects, villa categories, plot sizes, prices, floor plans and availability from Yatharth Dream Developers.",
   alternates: { canonical: "/villas" },
 };
 
