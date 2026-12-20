@@ -8,8 +8,8 @@ import { WA_GENERAL } from "@/lib/config";
 export const revalidate = 60; // cached, refreshed within a minute (and instantly after admin changes)
 
 export const metadata: Metadata = {
-  title: "Customer reviews",
-  description: "Feedback and photos from families who bought a villa from us or visited our sites in Vatika, Jaipur.",
+  title: "Customer Reviews | Yatharth Dream Developers",
+  description: "Read customer feedback about Yatharth Dream Developers and our residential villa sites in Vatika, Jaipur. Share your experience with our team.",
   alternates: { canonical: "/reviews" },
 };
 
