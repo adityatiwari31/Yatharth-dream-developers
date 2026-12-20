@@ -15,7 +15,7 @@ import { BRAND_ALSO_KNOWN_AS, BRAND_NAME, BRAND_SLOGAN, BRAND_TAGLINE, BRAND_TAG
 
 export const metadata: Metadata = {
   title: { absolute: `${BRAND_NAME} | Villas for sale in Vatika, Jaipur` },
-  description: `${BRAND_NAME} (${BRAND_ALSO_KNOWN_AS[0]}) builds villas in Vatika, Jaipur. See villas that are ready to sale or under construction, with photos, floor plans, prices and current offers.`,
+  description: "Find villas for sale in Vatika, Jaipur with Yatharth Dream Developers. Explore residential projects, villa prices, floor plans, nearby amenities and home-loan assistance.",
   alternates: { canonical: "/" },
 };
 
