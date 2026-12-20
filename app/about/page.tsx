@@ -9,8 +9,8 @@ import { BRAND_LEGAL_NAME, BRAND_NAME, COMPANY, COMPANY_DOCUMENTS_URL } from "@/
 export const revalidate = 60; // cached, refreshed within a minute (and instantly after admin changes)
 
 export const metadata: Metadata = {
-  title: "About us and the founders",
-  description: `${BRAND_LEGAL_NAME} is a registered private limited company in Jaipur. Meet the founders, read our story and see our company registration.`,
+  title: "About Yatharth Dream Developers Jaipur",
+  description: "Learn about Yatharth Dream Developers, a Jaipur-based registered company developing residential villas around Vatika. Meet the founders and explore the company profile.",
   alternates: { canonical: "/about" },
 };
 
