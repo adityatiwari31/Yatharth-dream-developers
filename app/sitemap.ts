@@ -5,7 +5,7 @@ import { getVillas, getProjects } from "@/lib/data";
 export const revalidate = 60; // cached, refreshed within a minute (and instantly after admin changes)
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fixed = ["", "/villas", "/size-guide", "/location", "/about", "/reviews", "/contact"].map((p) => ({
+  const fixed = ["", "/villas", "/size-guide", "/location", "/about", "/reviews", "/contact", "/how-to-buy"].map((p) => ({
     url: `${SITE_URL}${p}`,
     changeFrequency: "weekly" as const,
     priority: p === "" ? 1 : 0.7,
