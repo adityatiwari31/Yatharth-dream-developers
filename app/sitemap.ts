@@ -10,7 +10,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly" as const,
     priority: p === "" ? 1 : 0.7,
   }));
-  const [villaData, projectData] = await Promise.all([getVillas(), getProjects()]);
+
+  // Keep the sitemap's stable public routes available even if MongoDB is temporarily
+  // unreachable. Dynamic villa/project URLs are added whenever their data can be read.
+  const [villaData, projectData] = await Promise.all([
+    getVillas().catch((error) => {
+      console.error("[sitemap] Could not load villas; returning fixed routes only for this refresh.", error);
+      return [];
+    }),
+    getProjects().catch((error) => {
+      console.error("[sitemap] Could not load projects; returning fixed routes only for this refresh.", error);
+      return [];
+    }),
+  ]);
+
   const villas = villaData.map((v) => ({
     url: `${SITE_URL}/villas/${v.slug}`,
     lastModified: v.updatedAt ? new Date(v.updatedAt) : undefined,
