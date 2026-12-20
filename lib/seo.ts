@@ -29,9 +29,10 @@ export const ORGANIZATION_JSONLD = {
         postalCode: COMPANY.office.match(/\b\d{6}\b/)?.[0],
         addressCountry: "IN",
       },
-      areaServed: { "@type": "City", name: "Jaipur" },
+      areaServed: [{ "@type": "City", name: "Jaipur" }, { "@type": "Place", name: "Vatika, Sanganer, Jaipur" }, { "@type": "AdministrativeArea", name: "Rajasthan" }],
       identifier: { "@type": "PropertyValue", propertyID: "CIN", value: COMPANY.cin },
       sameAs: [INSTAGRAM_URL, FACEBOOK_URL, YOUTUBE_URL].map(withoutQuery),
+      knowsAbout: ["Residential villas", "Villa construction", "Residential property in Vatika, Jaipur"],
     },
     {
       "@type": "WebSite",

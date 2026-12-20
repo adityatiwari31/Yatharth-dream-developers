@@ -9,8 +9,8 @@ import DistanceMap from "@/components/DistanceMap";
 export const revalidate = 60; // cached, refreshed within a minute (and instantly after admin changes)
 
 export const metadata: Metadata = {
-  title: "Location and amenities",
-  description: "Where our villas are: Vatika and Khedi Gokulpura on the Tonk Road side of Jaipur, near the Ring Road. Distances, schools, hospitals, markets and nearby developments.",
+  title: "Villa Location in Vatika, Jaipur | Nearby Places",
+  description: "Explore the location of our villas in Vatika, Sanganer, Jaipur. See approximate distances to Vatika Stadium, Jaipur Airport, Pratap Nagar, hospitals, schools and the Ring Road.",
   alternates: { canonical: "/location" },
 };
 

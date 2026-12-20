@@ -4,8 +4,8 @@ import { FacebookIcon, InstagramIcon, YouTubeIcon, WhatsAppIcon } from "@/compon
 import { BRAND_LEGAL_NAME, COMPANY, FACEBOOK_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL, YOUTUBE_URL, WA_GENERAL, WHATSAPP_DISPLAY } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: "Register your interest in a villa at Jaipur Vatika. Message us on WhatsApp or Instagram, or leave your number and we call you back.",
+  title: "Contact Yatharth Dream Developers Jaipur",
+  description: "Contact Yatharth Dream Developers about villas for sale in Vatika, Jaipur. Ask about prices, availability, site visits and home-loan assistance.",
   alternates: { canonical: "/contact" },
 };
 
