@@ -44,19 +44,22 @@ const tiro = BRAND_TAGLINE_HI === HINDI_LINE_IN_SMALL_FONT ? tiroTagline : tiroF
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${BRAND_NAME} – Villas at Jaipur Vatika`,
+    default: "Yatharth Dream Developers | Villas for Sale in Vatika, Jaipur",
     template: `%s – ${BRAND_NAME}`,
   },
-  description: `${BRAND_NAME} (also written ${BRAND_ALSO_KNOWN_AS[0]}) buys plots in and around Vatika, Jaipur, plans them and builds villas on them. A registered private limited company.`,
+  description: "Explore villas for sale in Vatika, Jaipur by Yatharth Dream Developers. View villa designs, prices, plot details and nearby locations, and enquire about buying a home.",
   applicationName: BRAND_NAME,
   keywords: [BRAND_NAME, ...BRAND_ALSO_KNOWN_AS, "villas in Jaipur", "villas in Vatika Jaipur", "villa for sale in Jaipur", "Jaipur Vatika villas"],
   openGraph: {
     type: "website",
     siteName: BRAND_NAME,
     locale: "en_IN",
-    images: [{ url: HERO_IMAGE }],
+    url: SITE_URL,
+    title: "Yatharth Dream Developers | Villas for Sale in Vatika, Jaipur",
+    description: "Explore villa designs, prices and residential projects in Vatika, Jaipur.",
+    images: [{ url: HERO_IMAGE, width: 1200, height: 630, alt: "Villa design by Yatharth Dream Developers in Vatika, Jaipur" }],
   },
-  twitter: { card: "summary_large_image" },
+  twitter: { card: "summary_large_image", title: "Yatharth Dream Developers | Villas in Jaipur", description: "Explore villas for sale in Vatika, Jaipur, with designs, prices and location details.", images: [HERO_IMAGE] },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   // To verify the site in Google Search Console, add GOOGLE_SITE_VERIFICATION in Vercel → Settings → Environment Variables.
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
